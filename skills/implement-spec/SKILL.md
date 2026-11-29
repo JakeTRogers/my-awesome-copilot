@@ -38,8 +38,9 @@ Start every subagent with a fresh context window. Keep messages to and from suba
    - Work only in that worktree. First confirm `git merge-base --is-ancestor <integration> HEAD`; if it fails, rebase onto the integration tip with `git -c commit.gpgsign=false rebase <integration>`, and if that rebase stops on a conflict, run `git rebase --abort` and report back instead of building.
    - Invoke the `tdd` skill to build the ticket.
    - Commit with the `conventional-commit` skill, which in this worktree drafts the message and commits it unsigned itself; do not commit again afterwards.
+   - Give each commit a ticket footer: `Closes #<n>` on the commit that completes the ticket, `Refs: #<n>` on one that only partly covers it. A `Closes` footer closes the ticket only when the maintainer's PR merges; closing or commenting on the issue with `gh` stays with the maintainer.
    - Before reporting done, rebase onto the integration tip with `git -c commit.gpgsign=false rebase <integration>`.
-   - Report the commit SHAs and anything unresolved. Leave merging, pushing, tagging, PRs, and issue comments to the orchestrator and maintainer.
+   - Report the commit SHAs and anything unresolved. Leave merging, pushing, tagging, and PRs to the orchestrator and maintainer.
 
 5. **Land each finished ticket** as soon as its implementer reports:
    1. Fast-forward the integration branch to `ticket/<n>`: `git merge --ff-only ticket/<n>` where the integration branch is checked out, or `git fetch . ticket/<n>:<integration>` where it is not.
@@ -50,9 +51,9 @@ Start every subagent with a fresh context window. Keep messages to and from suba
 
 6. **Advance the frontier.** When a landing unblocks tickets, start implementers for them as in step 4. Repeat steps 4 to 6 until every ticket has landed. Track blockers against the graph from step 1, not the tracker: a blocker is satisfied once it is closed or has landed on the integration branch, because landed tickets stay open until the maintainer's PR closes them.
 
-7. **Review.** Invoke the `code-review` skill on the integration branch against the branch it was cut from. Fix every issue raised in a single implementer subagent, in its own worktree, landed the same way as step 5.
+7. **Review.** Invoke the `code-review` skill on the integration branch against the branch it was cut from. Fix every issue raised in a single implementer subagent, in its own worktree, landed the same way as step 5. That implementer gets the step 4 instructions with the review findings in place of the ticket, except for the footer: each commit takes `Refs: #<n>` for every ticket its fix touches, since the ticket commits already close them.
 
 8. **Report.** Confirm `git worktree list` shows none of this run's worktrees and no `ticket/*` branches from this run remain. Then give the maintainer:
    - the integration branch name and its commits ahead of the start branch;
-   - the tickets it implements, so the PR body can close them;
-   - the finishing steps, in order: re-sign the branch with `gresign`, push it, then open the PR (for example with `/pull-request`).
+   - the tickets it implements;
+   - the finishing steps, in order: re-sign the branch with `gresign`, push it, then open the PR (for example with `/pull-request`), checking that its body lists every one of those tickets with `Closes`.

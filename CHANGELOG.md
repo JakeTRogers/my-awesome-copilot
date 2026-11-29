@@ -1,3 +1,10 @@
+## v1.0.1 (2026-11-28)
+
+### Fix
+
+- **skills**: close tickets by commit footer in implement-spec
+- **skills**: say when a commit footer uses Closes or Refs
+
 ## v1.0.0 (2026-11-27)
 
 ### Feature
