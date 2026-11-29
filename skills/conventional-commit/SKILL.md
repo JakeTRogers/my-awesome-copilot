@@ -117,7 +117,7 @@ Match the wording and scope names of the recent subjects, but follow these rules
   - Use the imperative mood, a lowercase first word unless it is an identifier or proper noun, and no trailing period.
   - State the primary purpose; do not list files.
 - **Body:** add one only when the reason is not obvious from the header or there are two or more notable changes. Separate it from the header with a blank line and use `- ` bullets, at most five, wrapped at 72 characters. Explain what changed and why, not file by file. Use no markdown headings, and start no line with `#`.
-- **Footer:** only `BREAKING CHANGE:` and issue references such as `Refs: #123` or `Closes #123`. Take issue numbers only from the user, the branch name, or the diff; never invent them. Never add `Co-authored-by`, `Signed-off-by`, or tool attribution trailers; GPG signing is not a sign-off.
+- **Footer:** only `BREAKING CHANGE:` and issue references. Use `Closes #123` when the commit completes the issue, so the PR that merges it closes the issue, and `Refs: #123` when it only contributes to it. Take issue numbers only from the user, the branch name, or the diff; never invent them. Never add `Co-authored-by`, `Signed-off-by`, or tool attribution trailers; GPG signing is not a sign-off.
 - **Validate:** when commands are allowed, shell-quote the generated header as one argument and run `cz check -m <shell-quoted-header>`, revising the header until it passes. Skip this if `cz` is not installed.
 
 ### 6. Output
