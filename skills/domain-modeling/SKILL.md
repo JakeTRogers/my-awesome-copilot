@@ -7,8 +7,6 @@ metadata:
 
 # Domain Modeling
 
-Adapted from the `domain-modeling` skill in [mattpocock/skills](https://github.com/mattpocock/skills) at `v1.3.2`. This version puts every challenge and ADR offer to the user through the agent's question tool when it has one, and keeps asking inline as the fallback.
-
 Actively build and sharpen the project's domain model as you design. This is the _active_ discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely _reading_ `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
 ## File structure
