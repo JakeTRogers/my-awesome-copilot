@@ -22,7 +22,7 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
   - Outside a worktree, any other change: stage it and leave committing to the maintainer.
   - After work lands or fixups are committed, tell the maintainer to run `gresign`. Pushing and pull requests are theirs.
 - Markdown: follow `instructions/markdown.instructions.md` — blank lines around headings/lists/fences, language on every fence, no bare URLs.
-- Skills: frontmatter follows the agentskills.io spec, plus host-specific keys such as `disable-model-invocation` where a host needs them; the description states WHAT the skill does and WHEN to use it. A skill adapted from elsewhere credits its source three ways: `metadata.upstream` in frontmatter, an "Adapted from … at `<version>`" line, and an entry in the README's Credits.
+- Skills: frontmatter follows the agentskills.io spec, plus host-specific keys such as `disable-model-invocation` where a host needs them; the description states WHAT the skill does and WHEN to use it. A skill adapted from elsewhere credits its source in two places only: `metadata.upstream` in frontmatter and an entry in the README's Credits. Keep credit lines out of the skill body, since the agent reads it on every invocation.
 
 ## Gotchas
 
