@@ -1,3 +1,12 @@
+## v1.0.2 (2026-11-29)
+
+### Fix
+
+- **skills**: realign implement-spec with upstream wording
+- **skills**: keep grilling guidance host-agnostic
+- **skills**: keep domain-modeling attribution out of skill body
+- **skills**: keep attribution credits out of skill bodies
+
 ## v1.0.1 (2026-11-28)
 
 ### Fix
