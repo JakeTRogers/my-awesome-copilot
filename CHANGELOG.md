@@ -1,3 +1,13 @@
+## v1.1.0 (2026-12-07)
+
+### Feature
+
+- **skills**: rewrite pull-request body around why and behavior
+
+### Fix
+
+- **skills**: tighten conventional-commit grouping and typing
+
 ## v1.0.2 (2026-11-29)
 
 ### Fix
