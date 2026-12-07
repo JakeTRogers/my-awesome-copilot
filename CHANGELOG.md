@@ -1,3 +1,19 @@
+## v1.2.0 (2026-12-07)
+
+### Feature
+
+- **skills**: reword the last commit as an amend! fixup in worktrees
+- **skills**: fold and sign fixups with gresign
+
+### Fix
+
+- **skills**: end worktree commits with a gresign reminder
+- **skills**: land implement-spec tickets on the current branch
+
+### Refactor
+
+- **skills**: leave pager and tag rules to the global setup
+
 ## v1.1.0 (2026-12-07)
 
 ### Feature
