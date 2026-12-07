@@ -7,7 +7,7 @@ description: 'Draft Conventional Commit messages from local Git changes: one mes
 
 ## Purpose
 
-Draft Conventional Commit messages and get each one committed: outside a worktree the user reviews and edits it in their own `git commit` editor; in a worktree you commit it yourself (see Constraints). Use this skill for staged changes, for rewording or amending the last commit, and for splitting uncommitted work into commits. Use fixup-plan for changes that belong in existing branch commits and pull-request for PR text.
+Draft Conventional Commit messages and get each one committed: outside a worktree the user reviews and edits it in their own `git commit` editor; in a worktree you commit it yourself (see Constraints).
 
 ## Constraints
 
@@ -20,7 +20,7 @@ Draft Conventional Commit messages and get each one committed: outside a worktre
   esac
   ```
 
-- **Outside a worktree**, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, `git config` lookups, and `cz check`. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
+- **Outside a worktree**, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
 - **In a worktree**, also stage and commit with the drafted message, unsigned: `git -c commit.gpgsign=false commit -F <message-file>` (add `--amend` in Amend mode). The user re-signs the branch after it lands. Two exceptions stay read-only, as outside a worktree:
   - Raw mode, or a prompt that supplies the context or says not to run commands (step 1): the caller commits with the returned message.
   - Amend mode when HEAD is also on another branch. A new worktree branch starts at the start branch's tip, and amending that commit stops the branch from fast-forwarding onto it. Amend only when `git --no-pager branch --contains HEAD` lists the current branch alone; otherwise output the message and leave the rewording to the user.
@@ -36,14 +36,13 @@ Run these at the start of every invocation, even if they ran earlier in the sess
 ```bash
 git --no-pager status --untracked-files=all
 git --no-pager diff --cached --stat
+git --no-pager diff --stat
 git --no-pager log --no-merges --format=%s -30 --author="$(git config user.name)" --invert-grep --grep='^bump:'
 ```
 
-Then run `git --no-pager diff --cached`. If `--stat` shows more than 500 changed lines, instead diff only the paths that inform the message with `git --no-pager diff --cached -- <path>`, and skip lockfiles, generated files, and vendored code.
+Then run `git --no-pager diff --cached`.
 
 - If the prompt already provides git status and diff output (for example, from a wrapper script) or says not to run commands, use the provided context and run no commands in any step.
-- In a repository without commits, `git log` fails; continue without history.
-- To read a staged file, use `git --no-pager show :<path>`; the working-tree copy may contain unstaged edits. Describe only changes that appear in the diff.
 
 ### 2. Select the mode
 
@@ -57,9 +56,7 @@ Use the first row that matches:
 | 4 | The user asks to split or group all changes, including staged ones | Group (all changes) |
 | 5 | The staged diff is non-empty | Staged |
 | 6 | There are unstaged or untracked changes | Group (unstaged and untracked) |
-| 7 | Otherwise | Stop: nothing to commit |
-
-An empty staged diff means nothing is staged; it says nothing about whether the repository has commits.
+| 7 | `git status` shows a clean working tree | Stop: nothing to commit |
 
 - **Staged:** the staged diff is authoritative; ignore unstaged and untracked changes. If the staged changes match a group you proposed earlier in this conversation, reuse that group's message verbatim.
 - **Amend:** the message must describe everything the amended commit will contain. Also run:
@@ -70,55 +67,42 @@ An empty staged diff means nothing is staged; it says nothing about whether the 
   ```
 
   If HEAD has no parent, use `git --no-pager show HEAD` plus the staged diff instead. Treat the current message as a draft: keep what is accurate and correct the rest.
-- **Group:** also run `git --no-pager diff --stat` and `git --no-pager diff` (for all changes, `git --no-pager diff HEAD --stat` and `git --no-pager diff HEAD`), read untracked files whose contents affect grouping or the message, then follow step 3.
+- **Group:** also run `git --no-pager diff` (for all changes, `git --no-pager diff HEAD --stat` and `git --no-pager diff HEAD`), read untracked files whose contents affect grouping or the message, then follow step 3.
 
 ### 3. Group changes
 
 Group mode only:
 
-1. Put changes in the same commit when reverting one without the other would leave the repository broken or inconsistent, such as a feature with its tests and docs. Otherwise, separate them.
+1. Make each commit one purpose, the kind a single header can state. Keep everything that purpose touches in that commit: a feature with its tests and docs, or a version moved in lockstep across manifest, CI, and dev container. Split changes whose purposes differ; when one builds on another, such as code that needs a toolchain bump, commit the prerequisite first. Every commit must leave the repository working.
 2. Include untracked files; `git diff` does not show them.
 3. When one file holds changes for more than one group, stage it with `git add -p -- <shell-quoted-file>` and name the hunks that belong to each group by their `@@` header or enclosing function.
-4. Order groups so each commit works on its own, prerequisites first.
-5. If the grouping is genuinely ambiguous, ask one focused question before producing commands. If you cannot ask, use the fewest commits that satisfy rule 1 and state that assumption in one line.
+4. If the grouping is genuinely ambiguous, ask one focused question before producing commands. If you cannot ask, pick the split you judge best and state that assumption in one line.
 
 ### 4. Classify
 
 **Type.** Decide in order:
 
-1. If the change modifies code beyond comments (source, scripts, or AI instruction files such as prompts, skills, agent definitions, and `*.instructions.md`), classify by effect, not by file extension:
-   - `feat`: adds a capability
-   - `fix`: corrects wrong behavior
-   - `perf`: same behavior, faster or cheaper
-   - `style`: formatting or whitespace only
-   - `refactor`: same behavior, restructured
-
-   Tests, docs, and dependency changes that accompany the code do not change its type.
+1. If the change modifies code beyond comments (source, scripts, or AI instruction files such as prompts, skills, custom agent definitions, and `*.instructions.md`), or makes the build ship something new to users (a new platform, architecture, or artifact), classify by effect (`feat`, `fix`, `perf`, `style`, `refactor`), not by file extension. Tests, docs, and dependency changes that accompany the code do not change its type. `AGENTS.md`, `CLAUDE.md`, and the docs they point to are repository context rather than instruction files: classify them under rule 2.
 2. Otherwise, use the category of the primary change:
    - `test`: tests only
-   - `docs`: human-facing documentation only, such as READMEs, guides, and code comments
+   - `docs`: documentation, such as READMEs, guides, code comments, and repository context for agents
    - `build`: build system, packaging, dependency manifests and lockfiles, dev containers, and repository tooling config such as `.gitignore`, `.editorconfig`, linter and formatter config, and release config (`.cz.yaml`)
    - `ci`: CI workflows, git and pre-commit hooks, Dependabot or Renovate config, and version bumps inside any of these
 
 Never use `chore`. Mark a change as breaking only when existing users or consumers must change something: add `!` before the colon and a `BREAKING CHANGE: <what breaks and how to migrate>` footer.
 
-**Scope.** Optional; never more than one:
-
-1. The scope used most often for the primary path in `git --no-pager log -20 --format=%s -- <path>`, or in the provided recent subjects when commands are not allowed. Use its most frequent spelling.
-2. Otherwise, the component or directory name that best identifies what changed, such as `parser` or `skills`.
-3. Omit the scope when the change spans several areas.
-
-Match the wording and scope names of the recent subjects, but follow these rules where they disagree.
+**Scope.** Optional; at most one. Prefer the scope recent history uses for that area; omit it when the change spans several areas.
 
 ### 5. Write the message
 
 - **Header:** `type(scope): description`, with `!` before the colon for breaking changes.
-  - Keep the whole line at 72 characters or fewer, including type and scope; aim for 60.
-  - Use the imperative mood, a lowercase first word unless it is an identifier or proper noun, and no trailing period.
-  - State the primary purpose; do not list files.
-- **Body:** add one only when the reason is not obvious from the header or there are two or more notable changes. Separate it from the header with a blank line and use `- ` bullets, at most five, wrapped at 72 characters. Explain what changed and why, not file by file. Use no markdown headings, and start no line with `#`.
+  - Keep the whole line at 72 characters or fewer; aim for 60.
+  - State the primary purpose, not the files touched.
+- **Body:** write one whenever a reviewer would ask why, or the commit makes more than one notable change; leave it out only when the header says everything. Separate it from the header, and its paragraphs from each other, with a blank line; wrap at 72 characters.
+  - When the motivation or the bug is not obvious from the diff, open with a short prose paragraph saying why.
+  - Then list the notable changes as `- ` bullets in the header's style (imperative, lowercase, no trailing period): one distinct change each, grouped by behavior rather than by file. Each bullet adds something the header and prose have not already said.
+  - Start no line with `#`: git strips those lines as comments.
 - **Footer:** only `BREAKING CHANGE:` and issue references. Use `Closes #123` when the commit completes the issue, so the PR that merges it closes the issue, and `Refs: #123` when it only contributes to it. Take issue numbers only from the user, the branch name, or the diff; never invent them. Never add `Co-authored-by`, `Signed-off-by`, or tool attribution trailers; GPG signing is not a sign-off.
-- **Validate:** when commands are allowed, shell-quote the generated header as one argument and run `cz check -m <shell-quoted-header>`, revising the header until it passes. Skip this if `cz` is not installed.
 
 ### 6. Output
 
@@ -135,7 +119,7 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
   2. One `bash` fenced block with the staging commands: `git add -- <shell-quoted-path>...` for whole files and `git add -p -- <shell-quoted-file>` for selected hunks. Shell-quote every path as one argument using POSIX single-quote escaping, including paths without whitespace. When grouping all changes and the index is not empty, start Commit 1's block with `git restore --staged -- :/`.
   3. One `text` fenced block with the complete message.
 
-  Outside a worktree, the user runs the commits, so the output carries staging commands and messages only. In a worktree, run each group's staging commands and commit it unsigned before staging the next group.
+  In a worktree, run each group's staging commands and commit it unsigned before staging the next group.
 - **Stop:** one sentence stating the reason.
 
 #### Raw mode
@@ -150,6 +134,9 @@ Staged mode, chat mode:
 ````markdown
 ```text
 fix(parser): handle empty quoted values
+
+Older exporters write "" for unset fields, and the parser rejected
+those files as missing required values.
 
 - treat "" as an empty string instead of a missing value
 - add regression tests for empty and whitespace-only values
@@ -168,6 +155,12 @@ git add -p -- 'src/parser.py'
 
 ```text
 fix(parser): handle empty quoted values
+
+Older exporters write "" for unset fields, and the parser rejected
+those files as missing required values.
+
+- treat "" as an empty string instead of a missing value
+- add regression tests for empty and whitespace-only values
 ```
 
 Commit 2 of 2: the remaining `src/parser.py` hunk renames an internal helper and is independent of the fix.
@@ -180,7 +173,3 @@ git add -- 'src/parser.py'
 refactor(parser): rename tokenize helper to split_tokens
 ```
 ````
-
-## References
-
-- [Conventional Commits](https://www.conventionalcommits.org/)
