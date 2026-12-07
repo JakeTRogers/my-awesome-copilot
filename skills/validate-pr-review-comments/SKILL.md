@@ -14,7 +14,7 @@ Addressing comments one at a time keeps the working tree limited to a single fix
 ## Prerequisites
 
 - Authenticated GitHub CLI (`gh auth status`) with access to the repository.
-- The PR branch checked out locally with a clean working tree (`git --no-pager status --short` prints nothing). Pre-existing changes would mix into the first fixup.
+- The PR branch checked out locally with a clean working tree (`git status --short` prints nothing). Pre-existing changes would mix into the first fixup.
 
 ## Core Principles and Constraints
 
@@ -24,18 +24,16 @@ Addressing comments one at a time keeps the working tree limited to a single fix
 - **One comment, one fixup at a time.** Commit each fix before editing for the next comment, so every fixup holds exactly one comment's change.
 - **Commit fixups only**: each fix becomes an unsigned fixup of the commit it corrects (step 5f), and new work stays uncommitted for the user (step 6).
 - **Leave folding, signing, and pushing to the user**: `gresign`, then `gpf` (step 9).
-- Leave tagging to the user: create no tags.
 - Resolve or dismiss review threads, or submit a PR review, only when the user asks.
-- Run every git command as `git --no-pager <command>` and every GitHub CLI command as `GH_PAGER=cat gh <command>`. `PAGER=cat` is ignored when `core.pager` is set, and a pager blocks agent terminals.
 
 ## Workflow
 
 ### 1. Identify the Current PR
 
 ```bash
-GH_PAGER=cat gh pr view --json number,title,author,headRefName,baseRefName,reviewDecision,url
-git --no-pager branch --show-current
-git --no-pager status --short
+gh pr view --json number,title,author,headRefName,baseRefName,reviewDecision,url
+git branch --show-current
+git status --short
 ```
 
 If the repository, branch, PR, or `gh` authentication cannot be established, stop (see Failure and Clarification Conditions).
@@ -45,8 +43,8 @@ If the repository, branch, PR, or `gh` authentication cannot be established, sto
 Resolved-vs-unresolved state is only exposed by the GraphQL API, so fetch the review threads with their resolution state and REST comment IDs. Use `--paginate` so PRs with more than 100 threads are not silently truncated — it follows `pageInfo` and emits one JSON document per page (add `--slurp` to combine them into a single array):
 
 ```bash
-pr_number=$(GH_PAGER=cat gh pr view --json number -q .number)
-GH_PAGER=cat gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr="$pr_number" -f query='
+pr_number=$(gh pr view --json number -q .number)
+gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr="$pr_number" -f query='
   query($owner: String!, $repo: String!, $pr: Int!, $endCursor: String) {
     repository(owner: $owner, name: $repo) {
       pullRequest(number: $pr) {
@@ -73,9 +71,9 @@ Process threads where `isResolved` is `false`. If every thread is already resolv
 For PR-level (non-inline) discussion and review summaries, fetch conversation comments and review bodies once each. Avoid `gh pr view --comments`: it also prints every review body, which duplicates the reviews endpoint. A bot review's body is cut before its first `<details>` block, where Copilot puts its overview; the review threads above already carry its findings. Human review bodies stay whole. An empty `COMMENTED` review only wraps inline comments, so it is skipped; an approval, change request, or dismissal stays even with an empty body, since its state is the feedback.
 
 ```bash
-pr_number=$(GH_PAGER=cat gh pr view --json number -q .number)
-GH_PAGER=cat gh api --paginate "repos/{owner}/{repo}/issues/${pr_number}/comments" --jq '.[] | "--- comment by \(.user.login)\n\(.body)"'
-GH_PAGER=cat gh api --paginate "repos/{owner}/{repo}/pulls/${pr_number}/reviews" --jq '.[] | select(.body != "" or .state != "COMMENTED") | "--- review by \(.user.login) (\(.state))\n\(if .user.type == "Bot" then .body | split("<details")[0] else .body end)"'
+pr_number=$(gh pr view --json number -q .number)
+gh api --paginate "repos/{owner}/{repo}/issues/${pr_number}/comments" --jq '.[] | "--- comment by \(.user.login)\n\(.body)"'
+gh api --paginate "repos/{owner}/{repo}/pulls/${pr_number}/reviews" --jq '.[] | select(.body != "" or .state != "COMMENTED") | "--- review by \(.user.login) (\(.state))\n\(if .user.type == "Bot" then .body | split("<details")[0] else .body end)"'
 ```
 
 ### 3. Evaluate Each Comment
@@ -115,9 +113,9 @@ Classify every comment before editing anything, then show the user the triage li
 Find the merge-base and the on-branch commits once, so each fix can be mapped to a target:
 
 ```bash
-base_branch=$(GH_PAGER=cat gh pr view --json baseRefName -q .baseRefName)
-merge_base=$(git --no-pager merge-base HEAD "origin/${base_branch}")
-git --no-pager log --format='%h %s' --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ' --invert-grep "${merge_base}..HEAD"
+base_branch=$(gh pr view --json baseRefName -q .baseRefName)
+merge_base=$(git merge-base HEAD "origin/${base_branch}")
+git log --format='%h %s' --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ' --invert-grep "${merge_base}..HEAD"
 ```
 
 ### 5. Address Valid Comments One at a Time
@@ -126,7 +124,7 @@ Repeat this loop for each valid or partially valid work unit; work already known
 
 #### 5a. Confirm a Clean Starting Point
 
-Run `git --no-pager status --short` before every edit. If it is not empty, the previous fixup was not committed (or the user made other changes) — stop and ask rather than mixing changes.
+Run `git status --short` before every edit. If it is not empty, the previous fixup was not committed (or the user made other changes) — stop and ask rather than mixing changes.
 
 #### 5b. Implement the Fix
 
@@ -145,8 +143,8 @@ Run the most targeted relevant checks from the repository's documented test/lint
 
 Map this fix's diff to its target with the steps below, the same mapping the **fixup-plan** skill uses. Do not invoke fixup-plan itself: it commits, and this step only picks the target. Committing happens in step 5f, after any multi-target split.
 
-- Blame the changed lines' pre-image (`git --no-pager blame HEAD -L <start>,<end> -- <file>`, using old-side line numbers from `git --no-pager diff -U0 HEAD`) and keep only commits in `${merge_base}..HEAD`. For added-only hunks, blame the surrounding context lines.
-- Fall back to per-file history (`git --no-pager log --format='%h %s' "${merge_base}..HEAD" -- <file>`) when blame is inconclusive.
+- Blame the changed lines' pre-image (`git blame HEAD -L <start>,<end> -- <file>`, using old-side line numbers from `git diff -U0 HEAD`) and keep only commits in `${merge_base}..HEAD`. For added-only hunks, blame the surrounding context lines.
+- Fall back to per-file history (`git log --format='%h %s' "${merge_base}..HEAD" -- <file>`) when blame is inconclusive.
 - With only one commit on the branch, that commit is the target.
 - Blame may land on a `fixup!` commit created earlier in this loop. Target the original commit it amends, matching the subject after the `fixup! ` prefix.
 - If the fix belongs to no commit on the branch, it is new work: undo your edits back to the clean state confirmed in 5a and move the work unit to step 6.
@@ -167,7 +165,7 @@ git add <paths>
 git -c commit.gpgsign=false commit --fixup <commit-sha>
 ```
 
-Done when `git --no-pager log -1 --format='%h %s'` shows the expected `fixup! <subject>` or `amend! <subject>` commit and the working tree is clean. Report the comment (reviewer, file, concern), the change, the validation run, and the fixup's short SHA with its target and rationale, then start the next work unit.
+Done when `git log -1 --format='%h %s'` shows the expected `fixup! <subject>` or `amend! <subject>` commit and the working tree is clean. Report the comment (reviewer, file, concern), the change, the validation run, and the fixup's short SHA with its target and rationale, then start the next work unit.
 
 ### 6. Implement New Work
 
@@ -184,8 +182,8 @@ Present the full set of drafted replies to the user and wait for approval before
 Reply directly on the review thread, not with a top-level PR comment. `gh pr comment` posts to the PR conversation, which detaches the reply from the thread — use the replies endpoint with the thread's REST comment ID (`databaseId` from step 2):
 
 ```bash
-pr_number=$(GH_PAGER=cat gh pr view --json number -q .number)
-GH_PAGER=cat gh api "repos/{owner}/{repo}/pulls/${pr_number}/comments/<COMMENT_ID>/replies" -f body='...'
+pr_number=$(gh pr view --json number -q .number)
+gh api "repos/{owner}/{repo}/pulls/${pr_number}/comments/<COMMENT_ID>/replies" -f body='...'
 ```
 
 The templates below are shapes, not boilerplate. Fill them with the specific technical reasoning for that comment — a reply that could be pasted under any comment tells the reviewer nothing.

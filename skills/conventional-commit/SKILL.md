@@ -23,8 +23,6 @@ Draft Conventional Commit messages and get each one committed: outside a worktre
 - **Outside a worktree**, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
 - **In a worktree**, also stage and commit with the drafted message, unsigned: `git -c commit.gpgsign=false commit -F <message-file>`. In Amend mode, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the commit adds `--allow-empty` when nothing is staged. The user's `gresign` folds and signs the branch after it lands. Raw mode, or a prompt that supplies the context or says not to run commands (step 1), stays read-only, as outside a worktree: the caller commits with the returned message.
 - **Amend mode in a worktree** never rewrites a commit: commit the drafted message as an `amend!` fixup of the target, which `gresign` folds in.
-- Leave tagging to the user: create no tags in either case.
-- Run every git command as `git --no-pager <command>`. `PAGER=cat` is ignored when `core.pager` is set, and a pager blocks agent terminals.
 
 ## Workflow
 
@@ -33,13 +31,13 @@ Draft Conventional Commit messages and get each one committed: outside a worktre
 Run these at the start of every invocation, even if they ran earlier in the session:
 
 ```bash
-git --no-pager status --untracked-files=all
-git --no-pager diff --cached --stat
-git --no-pager diff --stat
-git --no-pager log --no-merges --format=%s -30 --author="$(git config user.name)" --invert-grep --grep='^bump:'
+git status --untracked-files=all
+git diff --cached --stat
+git diff --stat
+git log --no-merges --format=%s -30 --author="$(git config user.name)" --invert-grep --grep='^bump:'
 ```
 
-Then run `git --no-pager diff --cached`.
+Then run `git diff --cached`.
 
 - If the prompt already provides git status and diff output (for example, from a wrapper script) or says not to run commands, use the provided context and run no commands in any step.
 
@@ -61,13 +59,13 @@ Use the first row that matches:
 - **Amend:** the target is the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that is HEAD unless earlier corrections sit on top of it. Its subject is the one an `amend!` fixup names. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes. Also run:
 
   ```bash
-  target=$(git --no-pager log -1 --format=%H --invert-grep --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ')
-  git --no-pager log --format='--- %s%n%b' "${target}~1..HEAD"
-  git --no-pager diff --cached "${target}~1"
+  target=$(git log -1 --format=%H --invert-grep --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ')
+  git show "$target"
+  git log --format='%h %s' "${target}..HEAD"
   ```
 
-  If the target has no parent, use `git --no-pager log --format='--- %s%n%b'` and `git --no-pager diff --cached $(git hash-object -t tree /dev/null)` instead. The current message is the body of the newest `amend!` commit for the target, or else the target's own message. Treat it as a draft: keep what is accurate and correct the rest.
-- **Group:** also run `git --no-pager diff` (for all changes, `git --no-pager diff HEAD --stat` and `git --no-pager diff HEAD`), read untracked files whose contents affect grouping or the message, then follow step 3.
+  Then `git show` each listed commit whose subject is the target's subject prefixed with `fixup!`, `squash!`, or `amend!`. Leave the other listed commits out of the message: they correct earlier commits. Step 1's `git diff --cached` covers the staged changes. The current message is the body of the newest `amend!` commit for the target, or else the target's own message. Treat it as a draft: keep what is accurate and correct the rest.
+- **Group:** also run `git diff` (for all changes, `git diff HEAD --stat` and `git diff HEAD`), read untracked files whose contents affect grouping or the message, then follow step 3.
 
 ### 3. Group changes
 
