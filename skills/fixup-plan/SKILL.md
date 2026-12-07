@@ -1,6 +1,6 @@
 ---
 name: fixup-plan
-description: 'Map uncommitted working-tree changes to the existing branch commits they belong to and commit one unsigned git commit --fixup per target, leaving the autosquash rebase to the user. Use when asked which commit a change belongs to, to plan fixup commits, to organize changes into fixups, to prepare an autosquash rebase, or after implementing review feedback on a branch with multiple commits.'
+description: 'Map uncommitted working-tree changes to the existing branch commits they belong to and commit one unsigned git commit --fixup per target, leaving folding and signing to the user''s gresign. Use when asked which commit a change belongs to, to plan fixup commits, to organize changes into fixups, to prepare an autosquash rebase, or after implementing review feedback on a branch with multiple commits.'
 ---
 
 # Fixup Plan
@@ -11,8 +11,8 @@ Given uncommitted changes on a feature branch, determine which existing on-branc
 
 ## Constraints
 
-- Commit each group yourself, unsigned: `git -c commit.gpgsign=false commit --fixup=<sha>`, or `--fixup=amend:<sha>` when the target's message must change too. A fixup never survives on its own, so its missing signature costs nothing.
-- Leave the autosquash rebase to the user. It folds every fixup into its target and is where the user signs the result, so run it only when they ask. In a `.worktrees/` worktree it waits until the branch lands, because rewriting commits already on the start branch stops the fast-forward.
+- Commit each group yourself, unsigned: `git -c commit.gpgsign=false commit --fixup=<sha>`, or an `amend!` fixup when the target's message must change too.
+- Leave folding and signing to the user's `gresign`.
 - Leave tagging to the user: create no tags.
 - Never target a `fixup!`, `squash!`, or `amend!` commit — always target the original commit.
 - Run every git command as `git --no-pager <command>` and every GitHub CLI command as `GH_PAGER=cat gh <command>`. `PAGER=cat` is ignored when `core.pager` is set, and a pager blocks agent terminals.
@@ -62,11 +62,11 @@ git -c commit.gpgsign=false commit --fixup e4f5a6b
 
 When one file's hunks belong to different targets, stage only the current target's hunks: write them to a patch file and run `git apply --cached <patch>`. `git add -p` needs an interactive terminal.
 
-Done when every mapped group is a `fixup!` commit and only the unmapped changes remain in the working tree.
+Done when every mapped group is a `fixup!` or `amend!` commit and only the unmapped changes remain in the working tree.
 
 ### 5. Report
 
-Report each fixup with the evidence for its target, then the rebase that folds them in:
+Report each fixup with the evidence for its target, then the command that folds them in:
 
 ```text
 f1e2d3c fixup! feat(parser): add array support  -> a1b2c3d
@@ -74,10 +74,8 @@ f1e2d3c fixup! feat(parser): add array support  -> a1b2c3d
   - src/parser_test.go   (only on-branch commit touching file)
 9a8b7c6 fixup! fix(cli): handle empty input     -> e4f5a6b
   - cmd/root.go          (blame: lines 12-14)
-Autosquash left to the user: git rebase -i --autosquash <merge-base>
+Fold and sign with: gresign
 ```
-
-If the branch is already pushed, remind the user that the autosquash rebase rewrites history, so the final push needs `git push --force-with-lease`.
 
 ## Gotchas
 

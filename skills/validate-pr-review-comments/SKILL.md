@@ -7,7 +7,7 @@ description: 'Inspect and evaluate GitHub PR review comments, implement only val
 
 ## Purpose
 
-Triage the review comments on the current pull request using the GitHub CLI `gh`: evaluate each comment on its technical merits, then work through the valid ones one at a time — implement the fix, identify the branch commit it belongs in, and commit it as an unsigned fixup of that commit before starting the next comment. Finish by replying to each thread with a clear position.
+Triage the review comments on the current pull request using the GitHub CLI `gh`: evaluate each comment on its technical merits, then work through the valid ones one at a time — implement the fix, identify the branch commit it belongs in, and commit it as an unsigned fixup of that commit before starting the next comment. A fix that belongs to no commit on the branch is new work: implement it after the fixups and leave it uncommitted for the user. Finish by replying to each thread with a clear position.
 
 Addressing comments one at a time keeps the working tree limited to a single fix at every commit. Each fixup stages whole files, so mixed changes never need splitting across commits with `git add -p`.
 
@@ -22,10 +22,10 @@ Addressing comments one at a time keeps the working tree limited to a single fix
 - Reply to every triaged comment with a concise, professional, technically grounded position — whether or not it results in a change. Replies are immediately visible to reviewers and cannot be quietly retracted, so draft the full set locally and post only after the user approves it.
 - Keep changes scoped to the review feedback; no unrelated changes or drive-by refactors.
 - **One comment, one fixup at a time.** Commit each fix before editing for the next comment, so every fixup holds exactly one comment's change.
-- **Commit fixups yourself, unsigned**, with `git -c commit.gpgsign=false commit --fixup=<sha>` (or `--fixup=amend:<sha>`). A fixup never survives on its own, so its missing signature costs nothing.
-- **Leave the step 8 rebase to the user.** It folds every fixup into its target and is where the user signs the result. In a `.worktrees/` worktree it waits until the branch lands, because rewriting commits already on the start branch stops the fast-forward.
+- **Commit fixups only**: each fix becomes an unsigned fixup of the commit it corrects (step 5f), and new work stays uncommitted for the user (step 6).
+- **Leave folding, signing, and pushing to the user**: `gresign`, then `gpf` (step 9).
 - Leave tagging to the user: create no tags.
-- Do not push branches, resolve or dismiss review threads, or submit a final PR review unless explicitly instructed.
+- Resolve or dismiss review threads, or submit a PR review, only when the user asks.
 - Run every git command as `git --no-pager <command>` and every GitHub CLI command as `GH_PAGER=cat gh <command>`. `PAGER=cat` is ignored when `core.pager` is set, and a pager blocks agent terminals.
 
 ## Workflow
@@ -68,7 +68,7 @@ GH_PAGER=cat gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr
   }'
 ```
 
-Process threads where `isResolved` is `false`. If every thread is already resolved and there is no unaddressed PR-level feedback, report that there is nothing to triage and stop. Keep each thread's first `databaseId` — it is the REST comment ID needed to reply to that thread in step 7. If a thread's `totalCount` exceeds 50, say so — its remaining comments were not fetched. Treat `isOutdated: true` as a hint that later commits may have already addressed the concern; verify against the current code before classifying the thread as obsolete.
+Process threads where `isResolved` is `false`. If every thread is already resolved and there is no unaddressed PR-level feedback, report that there is nothing to triage and stop. Keep each thread's first `databaseId` — it is the REST comment ID needed to reply to that thread in step 8. If a thread's `totalCount` exceeds 50, say so — its remaining comments were not fetched. Treat `isOutdated: true` as a hint that later commits may have already addressed the concern; verify against the current code before classifying the thread as obsolete.
 
 For PR-level (non-inline) discussion and review summaries, fetch conversation comments and review bodies once each. Avoid `gh pr view --comments`: it also prints every review body, which duplicates the reviews endpoint. A bot review's body is cut before its first `<details>` block, where Copilot puts its overview; the review threads above already carry its findings. Human review bodies stay whole. An empty `COMMENTED` review only wraps inline comments, so it is skipped; an approval, change request, or dismissal stays even with an empty body, since its state is the feedback.
 
@@ -108,7 +108,7 @@ Treat a comment as invalid or unnecessary when it:
 
 Judge each comment on its merits alone — neither the reviewer's confidence nor the ease of the change makes it valid.
 
-Classify every comment before editing anything, then show the user the triage list: each comment's classification and the order you will address the valid ones in. Order the work by target commit, oldest first, when that is apparent. Comments that change the same lines form one work unit. Splitting them would create overlapping edits, and they almost always share a target commit.
+Classify every comment before editing anything, then show the user the triage list: each comment's classification and the order you will address the valid ones in. Order the work by target commit, oldest first, when that is apparent, with new work last. Comments that change the same lines form one work unit. Splitting them would create overlapping edits, and they almost always share a target commit.
 
 ### 4. Establish the Fixup Context
 
@@ -122,7 +122,7 @@ git --no-pager log --format='%h %s' --grep='^fixup! ' --grep='^squash! ' --grep=
 
 ### 5. Address Valid Comments One at a Time
 
-Repeat this loop for each valid or partially valid work unit. Comments classified as invalid, already addressed, or obsolete need no loop — draft their replies (step 7) and move on.
+Repeat this loop for each valid or partially valid work unit; work already known to be new waits for step 6. Comments classified as invalid, already addressed, or obsolete need no loop — draft their replies (step 8) and move on.
 
 #### 5a. Confirm a Clean Starting Point
 
@@ -149,14 +149,14 @@ Map this fix's diff to its target with the steps below, the same mapping the **f
 - Fall back to per-file history (`git --no-pager log --format='%h %s' "${merge_base}..HEAD" -- <file>`) when blame is inconclusive.
 - With only one commit on the branch, that commit is the target.
 - Blame may land on a `fixup!` commit created earlier in this loop. Target the original commit it amends, matching the subject after the `fixup! ` prefix.
-- If the fix belongs to no existing commit (genuinely new work), recommend a standalone conventional commit instead of a fixup.
+- If the fix belongs to no commit on the branch, it is new work: undo your edits back to the clean state confirmed in 5a and move the work unit to step 6.
 - If the target cannot be confidently determined, say so and ask the user to choose rather than guessing.
 
 If the fix spans more than one target commit, split it before committing. Undo your edits back to the clean state confirmed in 5a, re-apply only the part that belongs to the first target, and finish this loop for it (5c-5f). Then repeat for the next target. Every fixup must stage cleanly with whole-file `git add`.
 
 #### 5e. Draft the Reply
 
-Draft this comment's reply now, while the reasoning is fresh, using the templates in step 7. Hold it for approval — do not post.
+Draft this comment's reply now, while the reasoning is fresh, using the templates in step 8. Hold it for approval — do not post.
 
 #### 5f. Commit the Fixup
 
@@ -167,17 +167,19 @@ git add <paths>
 git -c commit.gpgsign=false commit --fixup <commit-sha>
 ```
 
-For genuinely new work, commit with the **conventional-commit** skill instead of `--fixup`. Outside a worktree that skill hands the commit to the user, so wait for them to confirm it before moving on.
+Done when `git --no-pager log -1 --format='%h %s'` shows the expected `fixup! <subject>` or `amend! <subject>` commit and the working tree is clean. Report the comment (reviewer, file, concern), the change, the validation run, and the fixup's short SHA with its target and rationale, then start the next work unit.
 
-Done when `git --no-pager log -1 --format='%h %s'` shows the expected `fixup! <subject>` commit and the working tree is clean. Report the comment (reviewer, file, concern), the change, the validation run, and the fixup's short SHA with its target and rationale, then start the next work unit.
+### 6. Implement New Work
 
-### 6. Validate the Combined Result
+After the last fixup, implement each new-work unit as in 5b and 5c and draft its reply (5e). Leave all of it uncommitted: new commits are the user's, and the summary (step 9) hands them the commands.
 
-After the last fixup is committed, run the repository's full documented validation once against the branch head. Fixes validated one at a time can still interact. If full validation is impractical, state clearly what was not run. If something fails, address it as its own loop iteration (step 5).
+### 7. Validate the Combined Result
 
-### 7. Reply to Each Review Comment
+After the last fix, run the repository's full documented validation once against the working tree. Fixes validated one at a time can still interact. If full validation is impractical, state clearly what was not run. If something fails in the uncommitted new work, fix it there. If a failure needs a fixup instead, set the new work aside with `git stash push --include-untracked`, address the failure as its own loop iteration (step 5), then `git stash pop` and validate again.
 
-Present the full set of drafted replies to the user and wait for approval before posting any of them — the user may reword or drop individual replies. Replies are posted after every fix is committed and validated, so each one states a final position instead of a promise that later work might contradict.
+### 8. Reply to Each Review Comment
+
+Present the full set of drafted replies to the user and wait for approval before posting any of them — the user may reword or drop individual replies. Replies are posted after every fix is in place and validated, so each one states a final position instead of a promise that later work might contradict.
 
 Reply directly on the review thread, not with a top-level PR comment. `gh pr comment` posts to the PR conversation, which detaches the reply from the thread — use the replies endpoint with the thread's REST comment ID (`databaseId` from step 2):
 
@@ -211,16 +213,6 @@ When already addressed:
 ```text
 This appears to already be addressed by [brief explanation or commit/change reference]. No further change needed.
 ```
-
-### 8. Fold the Fixups In
-
-Once all fixups are committed, the user folds them into their targets with an autosquash rebase. Give them this command:
-
-```bash
-git rebase -i --autosquash <merge-base>
-```
-
-In a worktree, the user lands the branch first. If the branch is already pushed, remind the user that the rebase rewrites history, so the final push needs `git push --force-with-lease`.
 
 ### 9. Final Summary
 
@@ -258,10 +250,11 @@ Close with this template, omitting any section with no entries:
 
 ### Next Step
 
-[The fixups are committed. In a worktree, land the branch first; then run the rebase.]
+[The fixups are committed unsigned. When new work is left uncommitted, first give the staging commands and message the conventional-commit skill drafts for it. Then `gresign` folds each fixup into its target and signs the branch, and `gpf` force-pushes it.]
 
 ```bash
-git rebase -i --autosquash <merge-base>
+gresign
+gpf
 ```
 
 ### Notes
