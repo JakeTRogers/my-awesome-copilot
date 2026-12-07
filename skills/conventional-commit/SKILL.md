@@ -110,7 +110,7 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
 
 #### Chat mode
 
-- **Staged, and Amend in a worktree:** output exactly one `text` fenced block containing the complete message: header, body, and footer. Output nothing else, except at most one line after the block, starting with `Note:`, when:
+- **Staged, and Amend in a worktree:** output exactly one `text` fenced block containing the complete message: header, body, and footer. Output nothing else, except the commit line below and at most one line after the block, starting with `Note:`, when:
   - the staged changes look like more than one logical change, or
   - a path has both staged and unstaged changes.
 - **Amend outside a worktree:** output exactly one `bash` fenced block that writes the message to a file and opens the user's editor on it, as in the example below, so the user adjusts the message before committing. Output nothing else, except at most one `Note:` line after the block, for the cases above or when `git status` says the branch is up to date with or behind its upstream, so the reword needs a force push.
@@ -124,6 +124,7 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
   3. One `text` fenced block with the complete message.
 
   In a worktree, run each group's staging commands and commit it unsigned before staging the next group.
+- **Commit line:** after committing in a worktree, end with one line naming every commit you made: `Committed <short-sha>[, <short-sha>...] unsigned; gresign folds and signs them once the branch lands.`
 - **Stop:** one sentence stating the reason.
 
 #### Raw mode
