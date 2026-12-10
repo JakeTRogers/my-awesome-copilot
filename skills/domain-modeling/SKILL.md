@@ -1,8 +1,6 @@
 ---
 name: domain-modeling
 description: 'Build and sharpen a project''s domain model, putting each terminology challenge and ADR offer to the user through the agent''s question tool. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.'
-metadata:
-  upstream: 'https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/domain-modeling'
 ---
 
 # Domain Modeling

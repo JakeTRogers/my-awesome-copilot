@@ -2,8 +2,6 @@
 name: implement-spec
 description: "Implement the result of /to-spec and /to-tickets in code, landing every ticket on the current branch."
 disable-model-invocation: true
-metadata:
-  upstream: 'https://github.com/mattpocock/skills/tree/v1.3.2/skills/engineering/implement-spec'
 ---
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
