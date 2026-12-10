@@ -1,8 +1,8 @@
 ---
 upstream: https://github.com/mattpocock/skills
 path: skills/engineering/improve-codebase-architecture
-ref: v1.3.2
-commit: d1478fcb140db0b93c0c8df17bcfd311844749d0
+ref: main
+commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
 exclude:
   - 'agents/**'
 ---
