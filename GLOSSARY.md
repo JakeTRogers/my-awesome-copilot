@@ -16,6 +16,14 @@ _Avoid_: Prompt file (as a repo artifact; superseded by Skill)
 Always-on guidance that a host applies automatically to any file matching its `applyTo` glob. The trigger sets it apart from a Skill: an instruction loads when the file path matches, and a skill loads when the task calls for it.
 _Avoid_: Rule, convention file
 
+**Global instructions**:
+The maintainer's always-on instructions, loaded into every agent session in every host. Unlike an Instruction, no file path triggers them, and this repo does not hold them.
+_Avoid_: User instructions, CLAUDE.md, copilot-instructions.md
+
+**Question tool**:
+The host's tool for putting a decision to the user as a question with selectable options and a free-text answer.
+_Avoid_: Structured question tool, host's question tool, agent's question tool, ask tool
+
 **Upstream skill**:
 A skill published in another repository that an Adapted skill derives from.
 _Avoid_: Source skill, original
