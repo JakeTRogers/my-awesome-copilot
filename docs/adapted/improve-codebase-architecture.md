@@ -11,4 +11,4 @@ exclude:
 
 ## Adaptations
 
-<!-- One bullet per deliberate change to the upstream skill: what changed, then why. -->
+- **This repo's markdown style applies: emphasis uses underscores.** Why: this repo's markdown instructions.
