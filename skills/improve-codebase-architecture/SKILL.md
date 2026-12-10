@@ -57,11 +57,10 @@ End the report with a **Top recommendation** section: which candidate you'd tack
 
 See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram patterns, and styling guidance.
 
-Do NOT propose interfaces yet. After the file is written, ask the user which candidate to explore through the structured question tool in your tool list: `AskUserQuestion` in Claude Code, `vscode/askQuestions` in VS Code Copilot, `ask_user` in Copilot CLI.
+Do NOT propose interfaces yet. After the file is written, ask the user which candidate to explore through the question tool, naming the report's path in the question.
 
-- Give one option per candidate, labelled with its name. Put the top recommendation first, its label ending in "(Recommended)". Each description gives the problem in a phrase and the recommendation strength.
-- When there are more candidates than the tool allows options, offer the strongest and leave the rest to the tool's free-text "Other" answer.
-- Make the question stand on its own, since the dialog can hide what you wrote before it: name the report's path in it.
+- Give one option per candidate, labelled with its name. Each description gives the problem in a phrase and the recommendation strength.
+- When there are more candidates than the tool allows options, offer the strongest.
 
 When no question tool is available, or the call fails, ask inline: "Which of these would you like to explore?"
 

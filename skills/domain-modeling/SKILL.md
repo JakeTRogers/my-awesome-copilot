@@ -77,11 +77,8 @@ If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](
 
 ## Asking the user
 
-Ask through the structured question tool in your tool list: `AskUserQuestion` in Claude Code, `vscode/askQuestions` in VS Code Copilot, `ask_user` in Copilot CLI.
+Ask each challenge through the question tool as soon as it comes up. If a grilling session is running alongside this skill, add the challenge to its current round instead of interrupting it.
 
-- Ask each challenge as soon as it comes up, one decision per question. If a grilling session is running alongside this skill, add the challenge to its current round instead of interrupting it.
-- Make the competing readings the options: the one the glossary or the code supports goes first, its label ending in "(Recommended)" (in VS Code, also set `recommended: true` on it). The tool's free-text "Other" answer covers any reading you didn't list.
-- Make each question stand on its own, since the dialog can hide what you wrote before it: name the term and the source of the conflict (the glossary entry, the code path, or the scenario).
-- Offer an ADR the same way: name the decision and which of the three tests it passes, with "Record an ADR (Recommended)" and "Skip" as the options.
-
-When no question tool is available, or the call fails, ask inline in the wording shown above, and phrase the question so "yes" accepts your recommended reading.
+- Make the competing readings the options, with the one the glossary or the code supports as the recommendation.
+- Name the term and the source of the conflict (the glossary entry, the code path, or the scenario) in the question.
+- Offer an ADR the same way: name the decision and which of the three tests it passes, with "Record an ADR" as the recommendation and "Skip" as the alternative.

@@ -18,6 +18,7 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
 - Releases: every PR carries a `cz bump` commit (CI checks the version in `.cz.yaml`), which regenerates `CHANGELOG.md` and creates a signed tag. The version and `CHANGELOG.md` belong to the maintainer.
 - Markdown: follow `instructions/markdown.instructions.md` — blank lines around headings/lists/fences, language on every fence, no bare URLs.
 - Skills: frontmatter follows the agentskills.io spec, plus host-specific keys such as `disable-model-invocation` where a host needs them; the description states WHAT the skill does and WHEN to use it. An Adapted skill credits its upstream in its Adaptation record, the README's Credits and `NOTICE`, and nowhere in the skill itself, so installs carry no upstream metadata. A commit that changes an Adapted skill's Adaptations also updates the Adaptations list in its record.
+- Asking: a skill that asks the user says "through the question tool" and adds only what its own questions need. The "Asking" rules in the maintainer's Global instructions (dotfiles `agents/instructions.md`), which every host loads, cover how each question is shaped, so skills leave those rules to that file.
 
 ## Gotchas
 

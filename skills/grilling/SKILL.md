@@ -15,13 +15,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 ## Asking a round with the question tool
 
-Use the structured question tool in your tool list, within its per-call limits. Shape each question for the tool:
-
-- Make the recommended answer the **first option**, its label ending in "(Recommended)". Choosing it accepts the recommendation, the way "yes" does inline.
-- Follow it with the real alternatives you weighed. Question tools add a free-text "Other" answer, so an open-ended question carries only the options you would actually argue for and leaves the rest to "Other". Where the tool demands a second option, offer the strongest alternative you considered.
-- Make each question stand on its own: the dialog can hide everything you wrote before it, so name the decision and the context it depends on in the question text itself.
-
-**Splitting a round:** when the frontier holds more questions than one call allows, split the round across consecutive calls in frontier order, filling each call to the limit. The round ends when every call is answered; only then recompute the frontier. Never cap a round to fit the tool: a frontier question left out is a decision silently deferred.
+Ask each round through the question tool. When the frontier holds more questions than one call allows, split the round across consecutive calls in frontier order, filling each call to the limit. The round ends when every call is answered; only then recompute the frontier. Every frontier question goes into the round: a question left out is a decision silently deferred.
 
 ## Asking a round inline
 
