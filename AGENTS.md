@@ -4,19 +4,20 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
 
 ## Commands
 
-- Verify: `pre-commit run --all-files`. There is no build or test suite, so a change is done when pre-commit passes and the issue's acceptance checks hold.
+- Verify: `pre-commit run --all-files`, which also runs the `scripts/tests/` unittest suite when `scripts/` changes. There is no build, so a change is done when pre-commit passes and the issue's acceptance checks hold.
 - Skill discovery: `gh skill install . --from-local` lists every skill users can install.
 
 ## Architecture
 
 - `skills/<name>/SKILL.md` — portable Agent Skills for Copilot and Claude Code. Users install them one at a time with `gh skill install`, so each skill is self-contained: it links only to files in its own folder.
 - `instructions/` — `applyTo` convention files for other repos to install. No host loads them in this repo.
+- `docs/adapted/<name>.md` — the Adaptation record of each Adapted skill. `scripts/sync_upstream.py` and the `/sync-upstream` skill in `.claude/skills/` keep Adapted skills in step with upstream. Both are repo maintenance and never published.
 
 ## Conventions
 
 - Releases: every PR carries a `cz bump` commit (CI checks the version in `.cz.yaml`), which regenerates `CHANGELOG.md` and creates a signed tag. The version and `CHANGELOG.md` belong to the maintainer.
 - Markdown: follow `instructions/markdown.instructions.md` — blank lines around headings/lists/fences, language on every fence, no bare URLs.
-- Skills: frontmatter follows the agentskills.io spec, plus host-specific keys such as `disable-model-invocation` where a host needs them; the description states WHAT the skill does and WHEN to use it. A skill adapted from elsewhere credits its source in two places only: `metadata.upstream` in frontmatter and an entry in the README's Credits. Keep credit lines out of the skill body, since the agent reads it on every invocation.
+- Skills: frontmatter follows the agentskills.io spec, plus host-specific keys such as `disable-model-invocation` where a host needs them; the description states WHAT the skill does and WHEN to use it. An Adapted skill credits its upstream in its Adaptation record, the README's Credits and `NOTICE`, and nowhere in the skill itself, so installs carry no upstream metadata. A commit that changes an Adapted skill's Adaptations also updates the Adaptations list in its record.
 
 ## Gotchas
 
