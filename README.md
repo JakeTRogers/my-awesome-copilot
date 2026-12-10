@@ -18,5 +18,6 @@ Several skills here are adapted from [Matt Pocock's skills](https://github.com/m
 - `skills/grilling/` — from `grilling`
 - `skills/implement-spec/` — from `implement-spec`
 - `skills/improve-codebase-architecture/` — from `improve-codebase-architecture`
+- `skills/setup-matt-pocock-skills/` — from `setup-matt-pocock-skills`
 
 The issue tracker, triage label, and domain docs under `docs/agents/` follow the layout his `setup-matt-pocock-skills` skill creates.
