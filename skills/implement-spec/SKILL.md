@@ -12,7 +12,7 @@ The goal is the entire spec implemented on the current branch, every ticket land
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
 
-Start every subagent with a fresh context window.
+Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, and previous commits. Don't duplicate information already available via pointers.
 
@@ -39,4 +39,4 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all tickets are complete, call the Skill tool with `code-review`, giving the run's starting point from step 3 as the fixed point. Fix all issues raised by the code review in a single fresh **implementer subagent**, in its own worktree and landed as in step 5. Use an unsigned fixup commit for each issue (`git -c commit.gpgsign=false commit --fixup=<sha>`), which the maintainer's `gresign` folds into its target.
 
-8. Report the commits landed since the starting point and the tickets they implement, and tell the maintainer to run `gresign` before pushing. The maintainer's PR must list every landed ticket with `Closes`. Leave the worktree and branch of any ticket that never landed, since they hold the only copy of its work, and name them in the report so the maintainer can recover or delete them.
+8. Report the commits landed since the starting point, the tickets they implement and the code review's reports, so the maintainer's PR can carry them, and tell the maintainer to run `gresign` before pushing. The maintainer's PR must list every landed ticket with `Closes`. Leave the worktree and branch of any ticket that never landed, since they hold the only copy of its work, and name them in the report so the maintainer can recover or delete them.
