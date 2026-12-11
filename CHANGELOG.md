@@ -1,3 +1,11 @@
+## v1.4.0 (2026-12-11)
+
+### Feature
+
+- **skills**: unblock a landed ticket's dependents in implement-spec
+- **skills**: add Unblock to the GitHub tracker template
+- **skills**: close completed parent issues in pull-request drafts
+
 ## v1.3.0 (2026-12-10)
 
 ### Feature
