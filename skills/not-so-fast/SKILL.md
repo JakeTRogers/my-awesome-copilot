@@ -57,7 +57,7 @@ Read [references/modes.md](references/modes.md) before building the setup card. 
 
 ## Asking questions
 
-Use the structured question tool your environment provides (for example `vscode/askQuestions` or `ask_user`), in blocking mode where it has one. Blocking matters: the interview only works if you stop and wait for answers instead of critiquing on guesses. Where the tool supports defaults or a recommended flag, use it to pre-select your recommendation. If no such tool exists, ask in plain text and stop until the user replies.
+Ask through the question tool.
 
 ## Setup
 

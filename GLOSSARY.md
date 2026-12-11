@@ -15,3 +15,31 @@ _Avoid_: Prompt file (as a repo artifact; superseded by Skill)
 **Instruction**:
 Always-on guidance that a host applies automatically to any file matching its `applyTo` glob. The trigger sets it apart from a Skill: an instruction loads when the file path matches, and a skill loads when the task calls for it.
 _Avoid_: Rule, convention file
+
+**Global instructions**:
+The maintainer's always-on instructions, loaded into every agent session in every host. Unlike an Instruction, no file path triggers them, and this repo does not hold them.
+_Avoid_: User instructions, CLAUDE.md, copilot-instructions.md
+
+**Question tool**:
+The host's tool for putting a decision to the user as a question with selectable options and a free-text answer.
+_Avoid_: Structured question tool, host's question tool, agent's question tool, ask tool
+
+**Upstream skill**:
+A skill published in another repository that an Adapted skill derives from.
+_Avoid_: Source skill, original
+
+**Adapted skill**:
+A Skill in this repo that derives from an Upstream skill and carries the maintainer's deliberate changes to it. The maintainer's own skills, written here from scratch, are not Adapted skills.
+_Avoid_: Vendored skill, fork
+
+**Base**:
+The exact Upstream skill version an Adapted skill was last brought in or synced from. A tag or branch name is only a label for it, since either can move.
+_Avoid_: Pin, upstream version
+
+**Adaptation**:
+One deliberate change the maintainer made to an Upstream skill, together with the reason for it. Syncing with a newer Upstream skill means re-applying every Adaptation to it.
+_Avoid_: Patch, customization, modification
+
+**Adaptation record**:
+The maintainer's record for one Adapted skill: where its Upstream skill lives, its Base, the upstream files it leaves out, and its Adaptations. Kept apart from the skill, so it never ships to anyone who installs the skill.
+_Avoid_: Lock file, sidecar, upstream metadata

@@ -1,3 +1,23 @@
+## v1.3.0 (2026-12-10)
+
+### Feature
+
+- **skills**: realign implement-spec wording with upstream
+- **skills**: rework GitHub ticket handling in setup-matt-pocock-skills
+- **skills**: import setup-matt-pocock-skills from upstream
+- **skills**: sync implement-spec with upstream main
+- **skills**: sync improve-codebase-architecture with upstream main
+- **skills**: sync domain-modeling with upstream main
+- **skills**: sync grilling with upstream main
+- **skills**: pick architecture candidates through the question tool
+- **skills**: import improve-codebase-architecture from upstream
+- add sync tooling for adapted skills
+
+### Refactor
+
+- **skills**: leave question shaping to the global instructions
+- **skills**: move upstream tracking to adaptation records
+
 ## v1.2.0 (2026-12-07)
 
 ### Feature

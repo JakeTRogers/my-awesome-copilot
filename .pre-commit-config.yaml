@@ -14,7 +14,17 @@ repos:
       - id: check-added-large-files
       - id: end-of-file-fixer
       - id: check-merge-conflict
+        # Also outside a git merge: sync_upstream.py update leaves its conflict markers in plain files.
+        args: [ --assume-in-merge ]
       - id: check-json
       - id: check-yaml
       - id: trailing-whitespace
         args: [ --markdown-linebreak-ext=md ]
+  - repo: local
+    hooks:
+      - id: sync-upstream-tests
+        name: sync_upstream tests
+        entry: python3 -m unittest discover -s scripts/tests
+        language: system
+        files: ^scripts/
+        pass_filenames: false

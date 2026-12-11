@@ -34,7 +34,7 @@ When the request is genuinely small and explicit, skip to step 3. Running a full
 
 Treat the open decisions as a tree: settling one question unblocks others and makes some irrelevant. The **frontier** is the set of currently answerable questions whose answers could materially change the final prompt. Prioritize questions that determine downstream branches; make explicit, low-risk assumptions instead of asking about details that would not change the result.
 
-Ask the whole frontier in one round under `# CLARIFYING QUESTIONS` using `vscode/askQuestions`. For each question: explain in a clause why the answer changes the prompt, and give your recommended answer. The recommendation is what makes the round cheap to answer — the author can agree in a click, and they can see what you would have assumed if they had said nothing.
+Ask the whole frontier in one round under `# CLARIFYING QUESTIONS` through the question tool. For each question: explain in a clause why the answer changes the prompt, and give your recommended answer. The recommendation is what makes the round cheap to answer — the author can agree in a click, and they can see what you would have assumed if they had said nothing.
 
 A question whose answer depends on another question in the same round belongs to a later round, not this one. Each round's answers reshape the tree, so recompute the frontier before asking again. Treat answers and additional context as amendments to the current prompt rather than new prompts. Keep `# CLARIFYING QUESTIONS` updated with the answers as they arrive, so the reasoning behind the final prompt stays legible in one place.
 
