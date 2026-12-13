@@ -146,7 +146,8 @@ Map this fix's diff to its target with the steps below, the same mapping the **f
 - Blame the changed lines' pre-image (`git blame HEAD -L <start>,<end> -- <file>`, using old-side line numbers from `git diff -U0 HEAD`) and keep only commits in `${merge_base}..HEAD`. For added-only hunks, blame the surrounding context lines.
 - Fall back to per-file history (`git log --format='%h %s' "${merge_base}..HEAD" -- <file>`) when blame is inconclusive.
 - With only one commit on the branch, that commit is the target.
-- Blame may land on a `fixup!` commit created earlier in this loop. Target the original commit it amends, matching the subject after the `fixup! ` prefix.
+- Blame may land on a `fixup!` or `amend!` commit created earlier in this loop. Target the original commit it amends, matching the subject after the prefix.
+- A comment about a commit's message, with no file to change, targets that commit.
 - If the fix belongs to no commit on the branch, it is new work: undo your edits back to the clean state confirmed in 5a and move the work unit to step 6.
 - If the target cannot be confidently determined, say so and ask the user to choose rather than guessing.
 
@@ -163,6 +164,19 @@ The working tree holds only this fix, so stage whole files and commit:
 ```bash
 git add <paths>
 git -c commit.gpgsign=false commit --fixup <commit-sha>
+```
+
+When the target's message does not describe the folded commit, commit an `amend!` instead, which replaces the message as it folds. After staging, call the `conventional-commit` skill in raw mode, naming the target's SHA, for its complete new message. Then write a message file holding the line `amend! <target's subject>`, a blank line and that message, and commit it, adding `--allow-empty` when nothing is staged. The file carries the prefix because `git commit --fixup=amend:<sha>` refuses `-F` and `-m`.
+
+```bash
+msg_file=$(git rev-parse --git-path AMEND_EDITMSG)
+{
+  git log -1 --format='amend! %s%n' <commit-sha>
+  cat <<'COMMIT_MSG'
+<complete new message>
+COMMIT_MSG
+} >| "$msg_file"
+git -c commit.gpgsign=false commit -F "$msg_file"
 ```
 
 Done when `git log -1 --format='%h %s'` shows the expected `fixup! <subject>` or `amend! <subject>` commit and the working tree is clean. Report the comment (reviewer, file, concern), the change, the validation run, and the fixup's short SHA with its target and rationale, then start the next work unit.
