@@ -54,13 +54,13 @@ Commit each group in turn. Stage its files, then name them in the commit too, wh
 
 ```bash
 git add src/parser.go src/parser_test.go
-git -c commit.gpgsign=false commit --fixup a1b2c3d -- src/parser.go src/parser_test.go
+git commit --fixup a1b2c3d -- src/parser.go src/parser_test.go
 
 git add cmd/root.go
-git -c commit.gpgsign=false commit --fixup e4f5a6b -- cmd/root.go
+git commit --fixup e4f5a6b -- cmd/root.go
 ```
 
-When one file's hunks belong to different targets, stage only the current target's hunks: write them to a patch file and run `git apply --cached <patch>`. `git add -p` needs an interactive terminal. Commit without naming the file, which would take all its hunks. That commits the whole index, so if it holds changes outside the group, ask the user through the question tool before unstaging them.
+When one file's hunks belong to different targets, or some are new work, stage only the current target's hunks: write them to a patch file and run `git apply --cached <patch>`. Commit without naming the file, which would take all its hunks. That commits the whole index, so if it holds changes outside the group, ask the user through the question tool before unstaging them.
 
 When the target's message does not describe the folded commit, commit an `amend!` instead of a `fixup!`; it replaces the message as it folds:
 
@@ -79,7 +79,7 @@ feat(parser): add array and map support
 - parse nested arrays and maps
 COMMIT_MSG
 } >| "$msg_file"
-git -c commit.gpgsign=false commit -F "$msg_file" -- src/parser.go
+git commit -F "$msg_file" -- src/parser.go
 ```
 
 Done when every mapped group is a `fixup!` or `amend!` commit and only the unmapped changes remain in the working tree.

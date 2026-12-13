@@ -22,7 +22,7 @@ Draft Conventional Commit messages and get each one committed: outside a worktre
 
 - **Corrections** you make to a commit already on the branch belong to the **fixup-plan** skill, which commits them unsigned in any checkout. This skill only drafts the new message of an `amend!` fixup, in raw mode, for the skill that commits it. An amend or reword the user asks for stays here, under the rules below.
 - **Outside a worktree**, for new changes and for an amend or reword the user asks for, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
-- **In a worktree**, also stage and commit with the drafted message, unsigned: `git -c commit.gpgsign=false commit -F <message-file>`. In Amend mode, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the commit adds `--allow-empty` when nothing is staged. The user's `gresign` folds and signs the branch after it lands. Raw mode, or a prompt that supplies the context or says not to run commands (step 1), stays read-only, as outside a worktree: the caller commits with the returned message.
+- **In a worktree**, also stage and commit with the drafted message, unsigned: `git commit -F <message-file>`. In Amend mode, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the commit takes its form from the table in step 6. The user's `gresign` folds and signs the branch after it lands. Raw mode, or a prompt that supplies the context or says not to run commands (step 1), stays read-only, as outside a worktree: the caller commits with the returned message.
 - **Amend mode in a worktree** never rewrites a commit: commit the drafted message as an `amend!` fixup of the target, which `gresign` folds in.
 
 ## Workflow
@@ -57,7 +57,7 @@ Use the first row that matches:
 | 7 | `git status` shows a clean working tree | Stop: nothing to commit |
 
 - **Staged:** the staged diff is authoritative; ignore unstaged and untracked changes. If the staged changes match a group you proposed earlier in this conversation, reuse that group's message verbatim.
-- **Amend:** the target is the commit the request names, or else the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that last commit is HEAD unless earlier corrections sit on top of it. Its subject is the one an `amend!` fixup names. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes: all of them, unless the request says which paths belong to the target or that none do. Also run these, with `target=<sha>` as the first line when the request names a commit:
+- **Amend:** the target is the commit the request names, or else the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that last commit is HEAD unless earlier corrections sit on top of it. Its subject is the one an `amend!` fixup names. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes: all of them, unless the request says which paths belong to the target or that none do, as a request to reword only the message does. Also run these, with `target=<sha>` as the first line when the request names a commit:
 
   ```bash
   target=$(git log -1 --format=%H --invert-grep --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ')
@@ -114,7 +114,8 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
   - a path has both staged and unstaged changes.
 - **Amend outside a worktree:** output exactly one `bash` fenced block that writes the message to a file and opens the user's editor on it, as in the example below, so the user adjusts the message before committing. Output nothing else, except at most one `Note:` line after the block, for the cases above or when the target is already pushed (`git log -1 --format=%h <target> --not --remotes` prints nothing), so the reword needs a force push.
   - When the target is HEAD, the file holds the complete message, and the block commits it with `git commit --amend -e -F "$MSG_FILE"`.
-  - Otherwise, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the block commits it with `git commit -e -F "$MSG_FILE"`, adding `--allow-empty` when nothing is staged. `gresign` folds it into the target.
+  - Otherwise, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the block commits it with `git commit -e -F "$MSG_FILE"`. `gresign` folds it into the target.
+  - Either commit command takes its form from the table below.
   - Use `COMMIT_MSG` as the heredoc delimiter, appending `_1`, `_2`, and so on until no line of the message equals it.
   - Start each command line with one space, so shells that skip space-prefixed commands keep the message out of history. Leave the message and the closing delimiter unindented.
 - **Group:** for each group, in order:
@@ -125,6 +126,18 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
   In a worktree, run each group's staging commands and commit it unsigned before staging the next group.
 - **Commit line:** after committing in a worktree, end with one line naming every commit you made: `Committed <short-sha>[, <short-sha>...] unsigned; gresign folds and signs them once the branch lands.`
 - **Stop:** one sentence stating the reason.
+
+#### Amend commit forms
+
+An Amend-mode commit takes only what belongs to the target, whether you commit it or hand it over. Add to the command:
+
+| What belongs to the target | `amend!` commit | `git commit --amend` on HEAD |
+| --- | --- | --- |
+| Nothing: the correction is message-only | `--allow-empty --only` | `--only` |
+| Everything staged | nothing, so it takes exactly what is staged | the same |
+| Some of the staged files | `-- <shell-quoted-path>...` at the end, naming those files, and both paths of a rename | the same |
+
+Naming a file commits it as it is in the working tree. When a file you would name also has unstaged edits, ask the user through the question tool before unstaging the files that don't belong, then commit the index without naming any. In a command you hand over, the unstaging is the block's first line: `git restore --staged -- <shell-quoted-path>...`.
 
 #### Raw mode
 
@@ -178,7 +191,7 @@ refactor(parser): rename tokenize helper to split_tokens
 ```
 ````
 
-Amend mode outside a worktree, target is HEAD, chat mode:
+Amend mode outside a worktree, target is HEAD, everything staged belongs to it, chat mode:
 
 ````markdown
 ```bash
