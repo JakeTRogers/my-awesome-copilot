@@ -1,6 +1,6 @@
 ---
 name: conventional-commit
-description: 'Draft Conventional Commit messages from local Git changes: one message for staged changes, a revised message for the last commit, or staging groups with a message each for unstaged work; inside a .worktrees/ worktree it also stages and commits them unsigned (a revised last-commit message as an amend! fixup), outside one it hands the user the commands. Use when asked for a commit message, to reword or amend the last commit message, how to split or stage changes into commits, or which Conventional Commit type (feat/fix/refactor/docs/test/build/ci/style/perf) fits. Not for fixups to existing branch commits (use fixup-plan) or pull request text (use pull-request).'
+description: 'Draft Conventional Commit messages from local Git changes. Use when writing a commit message, amending or rewording a commit, splitting or staging changes into commits, or choosing a Conventional Commit type. Not for committing fixups (use fixup-plan) or pull request text (use pull-request).'
 ---
 
 # Conventional Commit
@@ -20,7 +20,8 @@ Draft Conventional Commit messages and get each one committed: outside a worktre
   esac
   ```
 
-- **Outside a worktree**, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
+- **Corrections** you make to a commit already on the branch belong to the **fixup-plan** skill, which commits them unsigned in any checkout. This skill only drafts the new message of an `amend!` fixup, in raw mode, for the skill that commits it. An amend or reword the user asks for stays here, under the rules below.
+- **Outside a worktree**, for new changes and for an amend or reword the user asks for, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
 - **In a worktree**, also stage and commit with the drafted message, unsigned: `git -c commit.gpgsign=false commit -F <message-file>`. In Amend mode, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the commit adds `--allow-empty` when nothing is staged. The user's `gresign` folds and signs the branch after it lands. Raw mode, or a prompt that supplies the context or says not to run commands (step 1), stays read-only, as outside a worktree: the caller commits with the returned message.
 - **Amend mode in a worktree** never rewrites a commit: commit the drafted message as an `amend!` fixup of the target, which `gresign` folds in.
 
@@ -49,14 +50,14 @@ Use the first row that matches:
 |---|-----------|------|
 | 1 | `git status` lists unmerged paths | Stop: resolve conflicts first |
 | 2 | `git status` reports a merge, cherry-pick, or revert in progress (a rebase in progress does not count) | Stop: keep the message git prepared |
-| 3 | The user asks to amend or reword the last commit | Amend |
+| 3 | The request is to amend or reword a commit, or for the new message of an `amend!` fixup | Amend |
 | 4 | The user asks to split or group all changes, including staged ones | Group (all changes) |
 | 5 | The staged diff is non-empty | Staged |
 | 6 | There are unstaged or untracked changes | Group (unstaged and untracked) |
 | 7 | `git status` shows a clean working tree | Stop: nothing to commit |
 
 - **Staged:** the staged diff is authoritative; ignore unstaged and untracked changes. If the staged changes match a group you proposed earlier in this conversation, reuse that group's message verbatim.
-- **Amend:** the target is the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that is HEAD unless earlier corrections sit on top of it. Its subject is the one an `amend!` fixup names. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes. Also run:
+- **Amend:** the target is the commit the request names, or else the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that last commit is HEAD unless earlier corrections sit on top of it. Its subject is the one an `amend!` fixup names. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes: all of them, unless the request says which paths belong to the target or that none do. Also run these, with `target=<sha>` as the first line when the request names a commit:
 
   ```bash
   target=$(git log -1 --format=%H --invert-grep --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ')
@@ -64,7 +65,7 @@ Use the first row that matches:
   git log --format='%h %s' "${target}..HEAD"
   ```
 
-  Then `git show` each listed commit whose subject is the target's subject prefixed with `fixup!`, `squash!`, or `amend!`. Leave the other listed commits out of the message: they correct earlier commits. Step 1's `git diff --cached` covers the staged changes. The current message is the body of the newest `amend!` commit for the target, or else the target's own message. Treat it as a draft: keep what is accurate and correct the rest.
+  Then `git show` each listed commit whose subject is the target's subject prefixed with `fixup!`, `squash!`, or `amend!`. Leave the other listed commits out of the message: they are separate commits, or correct one. Step 1's `git diff --cached` covers the staged changes. The current message is the body of the newest `amend!` commit for the target, or else the target's own message. Treat it as a draft: keep what is accurate and correct the rest.
 - **Group:** also run `git diff` (for all changes, `git diff HEAD --stat` and `git diff HEAD`), read untracked files whose contents affect grouping or the message, then follow step 3.
 
 ### 3. Group changes
@@ -111,7 +112,7 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
 - **Staged, and Amend in a worktree:** output exactly one `text` fenced block containing the complete message: header, body, and footer. Output nothing else, except the commit line below and at most one line after the block, starting with `Note:`, when:
   - the staged changes look like more than one logical change, or
   - a path has both staged and unstaged changes.
-- **Amend outside a worktree:** output exactly one `bash` fenced block that writes the message to a file and opens the user's editor on it, as in the example below, so the user adjusts the message before committing. Output nothing else, except at most one `Note:` line after the block, for the cases above or when `git status` says the branch is up to date with or behind its upstream, so the reword needs a force push.
+- **Amend outside a worktree:** output exactly one `bash` fenced block that writes the message to a file and opens the user's editor on it, as in the example below, so the user adjusts the message before committing. Output nothing else, except at most one `Note:` line after the block, for the cases above or when the target is already pushed (`git log -1 --format=%h <target> --not --remotes` prints nothing), so the reword needs a force push.
   - When the target is HEAD, the file holds the complete message, and the block commits it with `git commit --amend -e -F "$MSG_FILE"`.
   - Otherwise, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the block commits it with `git commit -e -F "$MSG_FILE"`, adding `--allow-empty` when nothing is staged. `gresign` folds it into the target.
   - Use `COMMIT_MSG` as the heredoc delimiter, appending `_1`, `_2`, and so on until no line of the message equals it.
