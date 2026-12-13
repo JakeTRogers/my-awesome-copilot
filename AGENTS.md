@@ -33,7 +33,7 @@ GitHub Issues on `JakeTRogers/my-awesome-copilot`, via the `gh` CLI. See `docs/a
 
 ### Triage labels
 
-The five default triage labels, each label string the same as its role name. See `docs/agents/triage-labels.md`.
+The five default triage labels, each label string the same as its role name, plus the evidence a skill ticket needs before `ready-for-agent`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
