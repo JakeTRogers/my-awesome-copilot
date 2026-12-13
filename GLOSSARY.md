@@ -5,8 +5,8 @@ A personal, public notebook of the files that shape how AI coding assistants beh
 ## Language
 
 **Skill**:
-A portable, reusable playbook for one kind of task, packaged as a folder with a `SKILL.md`, that an assistant loads on demand or a user invokes by name.
-_Avoid_: Prompt, prompt file, command
+A reusable playbook for one kind of task, packaged as a folder with a `SKILL.md`, that an assistant loads on demand or the maintainer invokes by name. It works in each of the maintainer's hosts, and relies on the **Global instructions** being loaded with it.
+_Avoid_: Prompt, prompt file, command, portable skill
 
 **Prompt**:
 Text handed to a model as input, such as a user's request or what the promptly skill produces. Never a kind of file kept in this repo.
@@ -19,6 +19,10 @@ _Avoid_: Rule, convention file
 **Global instructions**:
 The maintainer's always-on instructions, loaded into every agent session in every host. Unlike an Instruction, no file path triggers them, and this repo does not hold them.
 _Avoid_: User instructions, CLAUDE.md, copilot-instructions.md
+
+**Commit policy**:
+The maintainer's rules for who stages and commits a change, in which checkout, whether the commit is signed, and what is run afterwards to fold, sign and push. It belongs to the **Global instructions**, and a **Skill** never restates it.
+_Avoid_: Commit rules, commit workflow
 
 **Question tool**:
 The host's tool for putting a decision to the user as a question with selectable options and a free-text answer.
