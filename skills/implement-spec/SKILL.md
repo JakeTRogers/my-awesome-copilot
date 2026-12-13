@@ -29,7 +29,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `tdd` to build the ticket;
-   - rebases its branch onto the integration branch tip before reporting done, and reports its branch name and anything unresolved.
+   - rebases its branch onto the integration branch tip with `git rebase --autosquash`, folding the fixups of its own commits, before reporting done, and reports its branch name and anything unresolved.
 
 5. Once an **implementer subagent** completes, fast-forward the integration branch to its branch. If the integration branch moved in the meantime, send the same implementer back to rebase and report again.
    - Right after the fast-forward, run the issue tracker's **Unblock** operation on each dependent of the landed ticket that is a ticket in this run. Skip this when the issue tracker defines no **Unblock**.
