@@ -1,3 +1,13 @@
+## v1.5.0 (2026-12-13)
+
+### Feature
+
+- **skills**: fold implementers' own fixups in implement-spec
+
+### Fix
+
+- **skills**: commit corrections as fixups in every checkout
+
 ## v1.4.0 (2026-12-11)
 
 ### Feature
