@@ -1,6 +1,6 @@
 ---
 name: fixup-plan
-description: 'Commit corrections to existing branch commits as unsigned fixup! or amend! commits, one per target. Use when a change or a new message corrects a commit already on the branch, when asked which commit a change belongs to, or after implementing review feedback. Not for an amend or reword the user asks for (use conventional-commit).'
+description: 'Commit corrections to existing branch commits as unsigned fixup! or amend! commits, one per target. Use when a change or a new message corrects a commit already on the branch, or after implementing review feedback. Not for an amend or reword the user asks for (use conventional-commit).'
 ---
 
 # Fixup Plan
