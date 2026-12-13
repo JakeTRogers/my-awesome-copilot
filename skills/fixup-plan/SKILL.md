@@ -45,7 +45,7 @@ For each changed file (`git status --short`, `git diff HEAD`). Diff against `HEA
 
 - **Single commit on branch** — one fixup at the end is enough; no per-file analysis needed.
 - **Multiple commits, clean mapping** — group files (or hunks) by target commit, one fixup per target.
-- **Ambiguous mapping** — name the candidate targets and ask the user to choose before committing that group.
+- **Ambiguous mapping** — name the candidate targets and ask the user to choose through the question tool before committing that group.
 - **Genuinely new work** — recommend a standalone conventional commit instead of a fixup.
 
 ### 4. Commit the fixups

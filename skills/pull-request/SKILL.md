@@ -31,7 +31,7 @@ Set `BASE`, the branch the PR merges into, to the first that applies:
 1. The base the user supplied, including an argument to `/pull-request`.
 2. The `symbolic-ref` output without its `origin/` prefix.
 3. `main`, or else `master`, when `git rev-parse --verify --quiet --end-of-options <shell-quoted-branch>` succeeds.
-4. Otherwise, ask the user.
+4. Otherwise, ask the user through the question tool.
 
 Set `BASE_REF` to `origin/$BASE` when `git rev-parse --verify --quiet "origin/$BASE"` succeeds, and to `$BASE` otherwise. Shell-quote every branch value substituted into a command as one argument.
 

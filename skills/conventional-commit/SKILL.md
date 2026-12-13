@@ -75,7 +75,7 @@ Group mode only:
 1. Make each commit one purpose, the kind a single header can state. Keep everything that purpose touches in that commit: a feature with its tests and docs, or a version moved in lockstep across manifest, CI, and dev container. Split changes whose purposes differ; when one builds on another, such as code that needs a toolchain bump, commit the prerequisite first. Every commit must leave the repository working.
 2. Include untracked files; `git diff` does not show them.
 3. When one file holds changes for more than one group, stage it with `git add -p -- <shell-quoted-file>` and name the hunks that belong to each group by their `@@` header or enclosing function.
-4. If the grouping is genuinely ambiguous, ask one focused question before producing commands. If you cannot ask, pick the split you judge best and state that assumption in one line.
+4. If the grouping is genuinely ambiguous, ask one focused question through the question tool before producing commands. If you cannot ask, pick the split you judge best and state that assumption in one line.
 
 ### 4. Classify
 
