@@ -1,6 +1,6 @@
 ---
 name: conventional-commit
-description: 'Draft Conventional Commit messages from local Git changes. Use when writing a commit message, amending or rewording a commit, splitting or staging changes into commits, or choosing a Conventional Commit type. Not for committing fixups (use fixup-plan) or pull request text (use pull-request).'
+description: 'Draft Conventional Commit messages from local Git changes. Use when writing a commit message, amending or rewording a commit, splitting or staging changes into commits, or choosing a Conventional Commit type. Not for committing fixups (use fixup-plan) or pull request text (use pr).'
 ---
 
 # Conventional Commit

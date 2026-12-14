@@ -271,6 +271,28 @@ class DiffTest(SyncTestCase):
         self.assertIn("+more", out)
         self.assertNotIn("openai", out)
 
+    def test_ref_diffs_from_the_base_to_newer_upstream(self) -> None:
+        base = self.imported({"SKILL.md": LINES, "agents/openai.yaml": "x\n"}, "--exclude", "agents/**")
+        self.skill("SKILL.md").write_text("mine\n")
+        self.up.commit({"SKILL.md": LINES + "more\n", "agents/openai.yaml": "y\n"})
+        # self.root is not a git repo: --ref needs no committed record.
+        code, out = self.sync("diff", "demo", "--ref", "main")
+        self.assertEqual(code, 0, out)
+        self.assertIn("+more", out)
+        self.assertNotIn("mine", out)
+        self.assertNotIn("openai", out)
+        self.assertEqual(self.record().commit, base)
+        self.assertEqual(self.skill("SKILL.md").read_text(), "mine\n")
+
+    def test_since_overrides_the_base_with_ref(self) -> None:
+        self.imported({"SKILL.md": LINES})
+        since = self.up.commit({"SKILL.md": LINES + "second\n"})
+        self.up.commit({"SKILL.md": LINES + "second\nthird\n"})
+        code, out = self.sync("diff", "demo", "--since", since, "--ref", "main")
+        self.assertEqual(code, 0, out)
+        self.assertIn("+third", out)
+        self.assertNotIn("+second", out)
+
 
 class CompareTest(SyncTestCase):
     def test_shows_adaptations_against_base(self) -> None:

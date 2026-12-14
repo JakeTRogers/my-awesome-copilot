@@ -1,3 +1,25 @@
+## v2.0.0 (2026-12-14)
+
+### BREAKING CHANGE
+
+- the pull-request skill is gone. Uninstall it, install
+pr, and run /pr instead of /pull-request.
+
+### Feature
+
+- show newer upstream changes with diff --ref
+- **skills**: replace the pull-request skill with pr
+- **skills**: keep hand-written text when the pr skill updates a PR
+- **skills**: let the pr skill leave out empty sections
+- **skills**: list the issues a PR closes in the pr skill
+- **skills**: replace Merge Danger with Risks in the pr skill
+- **skills**: import the pr skill from upstream
+- **skills**: update the branch's open PR from the pull-request skill
+
+### Refactor
+
+- **skills**: drop the show-me credits from the pr skill
+
 ## v1.6.0 (2026-12-13)
 
 ### Feature
