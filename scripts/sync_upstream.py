@@ -497,15 +497,16 @@ def cmd_adopt(root: Path, args: argparse.Namespace) -> int:
 
 def cmd_diff(root: Path, args: argparse.Namespace) -> int:
     rec = load_record(root, args.skill)
-    old = args.since
+    old = args.since or (rec.commit if args.ref else None)
     if old is None:
         proc = git("show", f"HEAD:{RECORD_DIR / (rec.name + '.md')}", cwd=root, check=False)
         if proc.returncode != 0:
             raise SyncError(f"{rec.name}: no committed record to diff from; pass --since")
         old = parse_record(rec.name, proc.stdout.decode()).commit
     cache = upstream_cache(rec.upstream)
+    new = resolve(cache, args.ref)[1] if args.ref else rec.commit
     specs = [rec.path] + [f":(exclude){rec.path}/{p}" for p in rec.exclude]
-    sys.stdout.write(git("diff", old, rec.commit, "--", *specs, cwd=cache).stdout.decode())
+    sys.stdout.write(git("diff", old, new, "--", *specs, cwd=cache).stdout.decode())
     return 0
 
 
@@ -567,9 +568,11 @@ def main(argv: list[str] | None = None) -> int:
                        help="upstream file to leave out, relative to the skill (repeatable)")
         p.set_defaults(func=cmd_import if name == "import" else cmd_adopt)
 
-    p = sub.add_parser("diff", help="show what upstream changed between the committed Base and the record's Base")
+    p = sub.add_parser("diff", help="show what upstream changed, up to the record's Base or --ref")
     p.add_argument("skill")
-    p.add_argument("--since", help="older upstream commit (default: the Base in HEAD's record)")
+    p.add_argument("--ref", help="diff up to this upstream tag, branch or commit (default: the record's Base)")
+    p.add_argument("--since", help="older upstream commit (default: the Base in HEAD's record,"
+                                   " or the record's Base with --ref)")
     p.set_defaults(func=cmd_diff)
 
     p = sub.add_parser("compare", help="diff upstream at the Base against the Adapted skill: its Adaptations as they stand")

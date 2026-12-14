@@ -14,12 +14,16 @@ python3 scripts/sync_upstream.py compare pr
 
 # Has upstream changed since?
 python3 scripts/sync_upstream.py check
+
+# What has upstream changed on main since my Base?
+python3 scripts/sync_upstream.py diff setup-matt-pocock-skills --ref main
 ```
 
 | Command | What it does | Changes the repo |
 | --- | --- | --- |
 | `compare <skill>` | Diffs the upstream skill at the Base against the Adapted skill | No |
 | `check [<skill>…]` | Reports which skills have upstream changes | No |
+| `diff <skill> --ref <ref>` | Shows what upstream changed from the Base to `<ref>` | No |
 | `diff <skill>` | After an `update`, shows what upstream changed from the committed Base to the new one | No |
 | `update <skill>…` or `update --all` | Three-way merges upstream changes into the skill and moves its Base | Yes |
 | `import <owner/repo> <path>` | Copies an upstream skill verbatim and records its Base | Yes |
@@ -29,10 +33,11 @@ Each command lists its flags with `--help`.
 
 ### Which upstream version
 
-Without `--ref`, `check`, `update` and `import` use the highest version tag. Some records track `main`, and for those a plain `check` only says the Base is already past that tag. To see newer upstream commits, name the branch:
+Without `--ref`, `check`, `update` and `import` use the highest version tag. Some records track `main`, and for those a plain `check` only says the Base is already past that tag. To see newer upstream commits, name the branch. `check` lists the changed files, and `diff` shows the changes:
 
 ```bash
 python3 scripts/sync_upstream.py check --ref main
+python3 scripts/sync_upstream.py diff setup-matt-pocock-skills --ref main
 ```
 
 An update records the ref it used, so `update --all --ref main` also moves skills that track a tag over to `main`.
