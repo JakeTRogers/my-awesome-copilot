@@ -164,3 +164,7 @@ Only for a breaking change, a changed default, a required migration, or a behavi
 ### Issues
 
 One `- Closes #<n>` bullet for each issue the branch's commits close. Add a parent issue when this PR closes the last of its open sub-issues (`gh issue view <n> --json parent,subIssues`).
+
+## Updating an open PR
+
+When the branch already has an open PR, edit it with `gh pr edit`. Start from its current body, keep what is still true, including text no commit accounts for, and change only what the branch makes wrong or incomplete.
