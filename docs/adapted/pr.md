@@ -12,4 +12,4 @@ exclude:
 
 ## Adaptations
 
-<!-- One bullet per deliberate change to the upstream skill: what changed, then why. -->
+- **The skill carries no credits for `show-me`.** The `metadata.credits` block is gone and `CREDITS.md` is excluded; `NOTICE` carries HumanLayer's license instead. Why: credits here live in the record, the README and `NOTICE`, so installs carry no upstream metadata.
