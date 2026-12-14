@@ -28,6 +28,8 @@ Use this template for writing the PR body:
 
 Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
 
+Leave out any section that has nothing real to say.
+
 ### Summary
 
 Pick the smallest view that makes the key point clear.
