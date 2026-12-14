@@ -8,7 +8,7 @@ If someone else finds it useful, great.
 ## Structure
 
 - `instructions/` — rules of engagement (style, constraints, conventions)
-- `skills/` — repeatable problem-solving playbooks + examples (`/pull-request`, etc.)
+- `skills/` — repeatable problem-solving playbooks + examples (`/pr`, etc.)
 
 ## Credits
 
