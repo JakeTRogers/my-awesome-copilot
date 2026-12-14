@@ -18,6 +18,10 @@ Use this template for writing the PR body:
 ## Risks
 
 <who is affected and what they must do>
+
+## Issues
+
+- Closes #<n>
 ```
 
 ## Sections
@@ -154,3 +158,7 @@ Execution-based evidence is A-tier. Test results, console output. Show the exact
 ### Risks
 
 Only for a breaking change, a changed default, a required migration, or a behavior change existing users rely on. Say who is affected and what they must do.
+
+### Issues
+
+One `- Closes #<n>` bullet for each issue the branch's commits close. Add a parent issue when this PR closes the last of its open sub-issues (`gh issue view <n> --json parent,subIssues`).

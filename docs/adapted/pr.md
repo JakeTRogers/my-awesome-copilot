@@ -14,3 +14,4 @@ exclude:
 
 - **The skill carries no credits for `show-me`.** The `metadata.credits` block is gone and `CREDITS.md` is excluded; `NOTICE` carries HumanLayer's license instead. Why: credits here live in the record, the README and `NOTICE`, so installs carry no upstream metadata.
 - **"Risks" replaces "Merge Danger", with no door or blast radius.** It appears only when existing users have something to lose, and says who is affected and what they must do. Why: the maintainer dislikes the door metaphor, and a reader can act on who is affected and what to do, not on a rating.
+- **An "Issues" section at the bottom lists each issue the PR closes, and a parent issue when the PR closes the last of its open sub-issues.** Why: code tickets close only when the maintainer's PR merges, and GitHub leaves a parent open when its sub-issues close.
