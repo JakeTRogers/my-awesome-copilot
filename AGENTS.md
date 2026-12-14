@@ -4,7 +4,7 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
 
 ## Commands
 
-- Verify: `pre-commit run --all-files`, which also runs the `scripts/tests/` unittest suite when `scripts/` changes. There is no build, so a change is done when pre-commit passes and the issue's acceptance checks hold.
+- Verify: `pre-commit run --all-files`, which also runs the `scripts/tests/` unittest suite when `scripts/` changes, and checks skills against parts of the Asking and Commit policy conventions below. There is no build, so a change is done when pre-commit passes and the issue's acceptance checks hold.
 - Skill discovery: `gh skill install . --from-local` lists every skill users can install.
 
 ## Architecture
@@ -33,7 +33,7 @@ GitHub Issues on `JakeTRogers/my-awesome-copilot`, via the `gh` CLI. See `docs/a
 
 ### Triage labels
 
-The five default triage labels, each label string the same as its role name. See `docs/agents/triage-labels.md`.
+The five default triage labels, each label string the same as its role name, plus the evidence a skill ticket needs before `ready-for-agent`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

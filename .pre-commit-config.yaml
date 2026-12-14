@@ -28,3 +28,16 @@ repos:
         language: system
         files: ^scripts/
         pass_filenames: false
+      - id: skill-question-tool
+        # Rule: "Asking" in AGENTS.md Conventions; a skill says "through the question tool" instead.
+        name: skills name no host's question tool
+        entry: AskUserQuestion|askQuestions|ask_user
+        language: pygrep
+        files: ^skills/
+      - id: skill-commit-policy
+        # Rule: "Commit policy" in AGENTS.md Conventions, and docs/adr/0002. Covers only the commit
+        # skills: the GitHub tracker template in setup-matt-pocock-skills has reason to name gresign.
+        name: commit skills carry no commit policy
+        entry: \b(gresign|gpf|worktrees?|unsigned)\b|gpgsign
+        language: pygrep
+        files: ^skills/(conventional-commit|fixup-plan|validate-pr-review-comments)/

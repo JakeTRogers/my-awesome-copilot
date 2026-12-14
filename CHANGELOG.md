@@ -1,3 +1,19 @@
+## v1.6.0 (2026-12-13)
+
+### Feature
+
+- **skills**: open pull requests from the pull-request skill
+
+### Fix
+
+- **skills**: keep unrelated staged files out of amend commits
+- **skills**: drop the question trigger from fixup-plan
+
+### Refactor
+
+- **skills**: leave commit policy to the global instructions
+- **skills**: name the question tool in commit and PR skills
+
 ## v1.5.0 (2026-12-13)
 
 ### Feature
