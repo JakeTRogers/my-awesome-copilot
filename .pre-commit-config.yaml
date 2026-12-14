@@ -1,6 +1,11 @@
 default_install_hook_types:
   - pre-commit
   - commit-msg
+default_stages:
+  - pre-commit
+  # The rebase that folds fixups runs no pre-commit hooks, so the push is the first local check of
+  # the folded commits.
+  - pre-push
 repos:
   - repo: https://github.com/commitizen-tools/commitizen
     rev: cd6c8a50525d5407c58a2aaac30a35befbf9b05e  # frozen: v4.18.1
