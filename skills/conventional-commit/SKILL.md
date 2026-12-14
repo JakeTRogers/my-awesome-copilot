@@ -5,25 +5,13 @@ description: 'Draft Conventional Commit messages from local Git changes. Use whe
 
 # Conventional Commit
 
-## Purpose
-
-Draft Conventional Commit messages and get each one committed: outside a worktree the user reviews and edits it in their own `git commit` editor; in a worktree you commit it yourself (see Constraints).
+Draft Conventional Commit messages, then take one of two paths: **hand the change over** to the user, or **commit it** yourself (see "Committing" in step 6). The Global instructions say which path applies.
 
 ## Constraints
 
-- First check whether you are in a worktree: one whose top level sits under `<repo root>/.worktrees/`. Any other checkout, including a linked worktree elsewhere, counts as outside. This prints which:
-
-  ```bash
-  case "$(git rev-parse --show-toplevel)/" in
-    "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.worktrees/"*) echo worktree ;;
-    *) echo outside ;;
-  esac
-  ```
-
-- **Corrections** you make to a commit already on the branch belong to the **fixup-plan** skill, which commits them unsigned in any checkout. This skill only drafts the new message of an `amend!` fixup, in raw mode, for the skill that commits it. An amend or reword the user asks for stays here, under the rules below.
-- **Outside a worktree**, for new changes and for an amend or reword the user asks for, run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups. Changing the index, working tree, or history (`git add`, `git commit`, `git stash`, `git restore`, `git reset`) is left to the user, who signs commits with a hardware key outside a worktree and edits every message before committing.
-- **In a worktree**, also stage and commit with the drafted message, unsigned: `git commit -F <message-file>`. In Amend mode, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the commit takes its form from the table in step 6. The user's `gresign` folds and signs the branch after it lands. Raw mode, or a prompt that supplies the context or says not to run commands (step 1), stays read-only, as outside a worktree: the caller commits with the returned message.
-- **Amend mode in a worktree** never rewrites a commit: commit the drafted message as an `amend!` fixup of the target, which `gresign` folds in.
+- **Handing over** changes nothing: the index, working tree, and history stay as they were. Run only read-only commands: `git status`, `git diff`, `git log`, `git show`, and `git config` lookups.
+- **Raw mode** (step 6), or a prompt that supplies the context or says not to run commands (step 1), changes nothing either. It takes neither path: the caller commits with the returned message.
+- **Corrections** you make to a commit already on the branch belong to the **fixup-plan** skill. This skill only drafts the new message of an `amend!` fixup, in raw mode, for the skill that commits it. An amend or reword the user asks for stays here.
 
 ## Workflow
 
@@ -57,7 +45,7 @@ Use the first row that matches:
 | 7 | `git status` shows a clean working tree | Stop: nothing to commit |
 
 - **Staged:** the staged diff is authoritative; ignore unstaged and untracked changes. If the staged changes match a group you proposed earlier in this conversation, reuse that group's message verbatim.
-- **Amend:** the target is the commit the request names, or else the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that last commit is HEAD unless earlier corrections sit on top of it. Its subject is the one an `amend!` fixup names. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes: all of them, unless the request says which paths belong to the target or that none do, as a request to reword only the message does. Also run these, with `target=<sha>` as the first line when the request names a commit:
+- **Amend:** the target is the commit the request names, or else the last commit that is not a `fixup!`, `squash!`, or `amend!` commit; that last commit is HEAD unless earlier corrections sit on top of it. The message must describe everything the target will contain once its fixups are folded in, plus the staged changes: all of them, unless the request says which paths belong to the target or that none do, as a request to reword only the message does. Also run these, with `target=<sha>` as the first line when the request names a commit:
 
   ```bash
   target=$(git log -1 --format=%H --invert-grep --grep='^fixup! ' --grep='^squash! ' --grep='^amend! ')
@@ -101,7 +89,7 @@ Never use `chore`. Mark a change as breaking only when existing users or consume
   - When the motivation or the bug is not obvious from the diff, open with a short prose paragraph saying why.
   - Then list the notable changes as `- ` bullets in the header's style (imperative, lowercase, no trailing period): one distinct change each, grouped by behavior rather than by file. Each bullet adds something the header and prose have not already said.
   - Start no line with `#`: git strips those lines as comments.
-- **Footer:** only `BREAKING CHANGE:` and issue references. Use `Closes #123` when the commit completes the issue, so the PR that merges it closes the issue, and `Refs: #123` when it only contributes to it. Take issue numbers only from the user, the branch name, or the diff; never invent them. Never add `Co-authored-by`, `Signed-off-by`, or tool attribution trailers; GPG signing is not a sign-off.
+- **Footer:** only `BREAKING CHANGE:` and issue references. Use `Closes #123` when the commit completes the issue, so the PR that merges it closes the issue, and `Refs: #123` when it only contributes to it. Take issue numbers only from the user, the branch name, or the diff; never invent them. Never add `Co-authored-by`, `Signed-off-by`, or tool attribution trailers.
 
 ### 6. Output
 
@@ -109,25 +97,29 @@ Use raw mode when the invoking prompt asks for it, for example a script that pas
 
 #### Chat mode
 
-- **Staged, and Amend in a worktree:** output exactly one `text` fenced block containing the complete message: header, body, and footer. Output nothing else, except the commit line below and at most one line after the block, starting with `Note:`, when:
+- **Staged, and an Amend you commit:** output exactly one `text` fenced block containing the complete message: header, body, and footer. Output nothing else, except the commit line below and at most one line after the block, starting with `Note:`, when:
   - the staged changes look like more than one logical change, or
   - a path has both staged and unstaged changes.
-- **Amend outside a worktree:** output exactly one `bash` fenced block that writes the message to a file and opens the user's editor on it, as in the example below, so the user adjusts the message before committing. Output nothing else, except at most one `Note:` line after the block, for the cases above or when the target is already pushed (`git log -1 --format=%h <target> --not --remotes` prints nothing), so the reword needs a force push.
+- **An Amend you hand over:** output exactly one `bash` fenced block that writes the message to a file and opens the user's editor on it, as in the example below. Output nothing else, except at most one `Note:` line after the block, for the cases above or when the target is already pushed (`git log -1 --format=%h <target> --not --remotes` prints nothing), so the reword needs a force push.
   - When the target is HEAD, the file holds the complete message, and the block commits it with `git commit --amend -e -F "$MSG_FILE"`.
-  - Otherwise, the file starts with the line `amend! <target's subject>` and a blank line, then the complete message, and the block commits it with `git commit -e -F "$MSG_FILE"`. `gresign` folds it into the target.
-  - Either commit command takes its form from the table below.
+  - Otherwise, the block commits an `amend!` message file with `git commit -e -F "$MSG_FILE"`.
+  - Take the form of either command, and the format of an `amend!` message file, from "Amend commit forms" below.
   - Use `COMMIT_MSG` as the heredoc delimiter, appending `_1`, `_2`, and so on until no line of the message equals it.
   - Start each command line with one space, so shells that skip space-prefixed commands keep the message out of history. Leave the message and the closing delimiter unindented.
 - **Group:** for each group, in order:
   1. One line: `Commit <n> of <total>: <why these changes belong together>`, naming any partial-file hunks.
   2. One `bash` fenced block with the staging commands: `git add -- <shell-quoted-path>...` for whole files and `git add -p -- <shell-quoted-file>` for selected hunks. Shell-quote every path as one argument using POSIX single-quote escaping, including paths without whitespace. When grouping all changes and the index is not empty, start Commit 1's block with `git restore --staged -- :/`.
   3. One `text` fenced block with the complete message.
-
-  In a worktree, run each group's staging commands and commit it unsigned before staging the next group.
-- **Commit line:** after committing in a worktree, end with one line naming every commit you made: `Committed <short-sha>[, <short-sha>...] unsigned; gresign folds and signs them once the branch lands.`
+- **Commit line:** after committing, end with one line naming every commit you made, `Committed <short-sha>[, <short-sha>...].`, and whatever the Global instructions have you say after a commit.
 - **Stop:** one sentence stating the reason.
 
+#### Committing
+
+To commit a message yourself, write it to a file and run `git commit -F <message-file>`. In Amend mode, make it an `amend!` fixup of the target, even when the target is HEAD. In Group mode, run each group's staging commands and commit it before staging the next group.
+
 #### Amend commit forms
+
+The message file of an `amend!` commit starts with the line `amend! <target's subject>` and a blank line, then the complete message.
 
 An Amend-mode commit takes only what belongs to the target, whether you commit it or hand it over. Add to the command:
 
@@ -191,7 +183,7 @@ refactor(parser): rename tokenize helper to split_tokens
 ```
 ````
 
-Amend mode outside a worktree, target is HEAD, everything staged belongs to it, chat mode:
+Amend mode, handed over, target is HEAD, everything staged belongs to it, chat mode:
 
 ````markdown
 ```bash

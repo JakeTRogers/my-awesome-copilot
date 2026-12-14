@@ -1,30 +1,23 @@
 ---
 name: validate-pr-review-comments
-description: 'Inspect and evaluate GitHub PR review comments, implement only valid feedback one comment at a time, identify the branch commit each fix belongs in so it can be committed as its own fixup, and reply with a clear technical position. Use when asked to review PR comments, respond to reviewers, address reviewer feedback, or make changes based on PR feedback.'
+description: 'Triage the review comments on a GitHub PR: judge each on its merits, fix the valid ones as fixups, and reply to every thread. Use when asked to evaluate, address or answer PR review feedback.'
 ---
 
 # Validate PR Review Comments
 
-## Purpose
-
-Triage the review comments on the current pull request using the GitHub CLI `gh`: evaluate each comment on its technical merits, then work through the valid ones one at a time — implement the fix and commit it, with the **fixup-plan** skill, as a fixup of the branch commit it belongs in before starting the next comment. A fix that belongs to no commit on the branch is new work: implement it after the fixups and leave it uncommitted for the user. Finish by replying to each thread with a clear position.
-
-Addressing comments one at a time keeps the working tree limited to a single fix at every commit.
+Evaluate the review comments on the current pull request on their technical merits, fix the valid ones with the **fixup-plan** skill, and reply to each thread.
 
 ## Prerequisites
 
 - Authenticated GitHub CLI (`gh auth status`) with access to the repository.
-- The PR branch checked out locally with a clean working tree (`git status --short` prints nothing). Pre-existing changes would mix into the first fixup.
+- The PR branch checked out locally.
 
 ## Core Principles and Constraints
 
 - Evaluate before implementing. Reviewers act in good faith but rarely have full context — a suggestion can be wrong, already handled, or out of scope. Blindly applying every suggestion degrades the code, and a well-reasoned "no" is often the more useful reply.
 - Reply to every triaged comment with a concise, professional, technically grounded position — whether or not it results in a change. Replies are immediately visible to reviewers and cannot be quietly retracted, so draft the full set locally and post only after the user approves it.
 - Keep changes scoped to the review feedback; no unrelated changes or drive-by refactors.
-- **One comment at a time.** Commit each fix before editing for the next comment, so every fixup holds exactly one comment's change.
-- **Commit fixups only**: each fix becomes an unsigned fixup of the commit it corrects (step 4d), and new work stays uncommitted for the user (step 5).
-- **Leave folding, signing, and pushing to the user**: `gresign`, then `gpf` (step 8).
-- Resolve or dismiss review threads, or submit a PR review, only when the user asks.
+- Resolve or dismiss review threads, submit a PR review, or rebase the branch only when the user asks.
 
 ## Workflow
 
@@ -36,7 +29,7 @@ git branch --show-current
 git status --short
 ```
 
-If the repository, branch, PR, or `gh` authentication cannot be established, stop (see Failure and Clarification Conditions).
+If the repository, branch, PR, or `gh` authentication cannot be established, or the working tree is not clean (its changes would mix into the first fixup), stop and ask the user.
 
 ### 2. Collect Unresolved Review Comments
 
@@ -76,6 +69,8 @@ gh api --paginate "repos/{owner}/{repo}/issues/${pr_number}/comments" --jq '.[] 
 gh api --paginate "repos/{owner}/{repo}/pulls/${pr_number}/reviews" --jq '.[] | select(.body != "" or .state != "COMMENTED") | "--- review by \(.user.login) (\(.state))\n\(if .user.type == "Bot" then .body | split("<details")[0] else .body end)"'
 ```
 
+If the comments cannot be retrieved, stop and ask the user.
+
 ### 3. Evaluate Each Comment
 
 For each unresolved comment:
@@ -106,7 +101,7 @@ Treat a comment as invalid or unnecessary when it:
 
 Judge each comment on its merits alone — neither the reviewer's confidence nor the ease of the change makes it valid.
 
-Classify every comment before editing anything, then show the user the triage list: each comment's classification and the order you will address the valid ones in. Order the work by target commit, oldest first, when that is apparent, with new work last. Comments that change the same lines form one work unit. Splitting them would create overlapping edits, and they almost always share a target commit.
+Classify every comment before editing anything, then show the user the triage list: each comment's classification and the order you will address the valid ones in. Order the work by target commit, oldest first, when that is apparent, with new work (a fix that belongs to no commit on the branch) last. Comments that change the same lines form one work unit. Splitting them would create overlapping edits, and they almost always share a target commit.
 
 ### 4. Address Valid Comments One at a Time
 
@@ -131,7 +126,7 @@ Run the most targeted relevant checks from the repository's documented test/lint
 
 #### 4d. Commit the Fixup
 
-Call the `fixup-plan` skill for the first fix, and follow its steps again, without calling it again, for every later one. It finds the target, splits a fix that belongs to more than one commit, and commits a fixup per target. Commit each fix before starting the next comment, even when the branch has a single commit. Report as in step 4e instead of with its report.
+Call the `fixup-plan` skill for the first fix, and follow its steps again, without calling it again, for every later one. It finds the target, splits a fix that belongs to more than one commit, and commits a fixup per target. Commit each fix before editing for the next comment, so every fixup holds exactly one comment's change. Report as in step 4e instead of with its report.
 
 - A comment about a commit's message, with no file to change, comes here straight from 4a as a message-only correction.
 - Whatever it leaves uncommitted as new work waits for step 5: undo those edits, back to the clean state confirmed in 4a.
@@ -146,7 +141,7 @@ Report the comment (reviewer, file, concern), the change, the validation run, an
 
 ### 5. Implement New Work
 
-After the last fixup, implement each new-work unit as in 4b and 4c and draft its reply (4e). Leave all of it uncommitted: new commits are the user's, and the summary (step 8) hands them the commands.
+After the last fixup, implement each new-work unit as in 4b and 4c and draft its reply (4e). Leave all of it uncommitted until step 8.
 
 ### 6. Validate the Combined Result
 
@@ -191,7 +186,7 @@ This appears to already be addressed by [brief explanation or commit/change refe
 
 ### 8. Final Summary
 
-Close with this template, omitting any section with no entries:
+If there is new work, call the `conventional-commit` skill for it. Then close with this template, omitting any section with no entries:
 
 ````markdown
 ## PR Review Comment Triage Summary
@@ -223,25 +218,11 @@ Close with this template, omitting any section with no entries:
 - Per-fix: `[commands]` — [passed/failed]
 - Combined: `[commands]` — [passed/failed/not run]
 
-### Next Step
+### New Work
 
-[The fixups are committed unsigned. When new work is left uncommitted, first give the staging commands and message the conventional-commit skill drafts for it. Then `gresign` folds each fixup into its target and signs the branch, and `gpf` force-pushes it.]
-
-```bash
-gresign
-gpf
-```
+[The staging commands and message for each commit, or the commits made]
 
 ### Notes
 
 - [Any risks, assumptions, unresolved comments, or follow-up items]
 ````
-
-## Failure and Clarification Conditions
-
-Stop and ask the user for clarification if:
-
-- There is no current Git repository, or no current PR can be identified.
-- `gh` is unavailable or unauthenticated, or the PR comments cannot be retrieved.
-- The working tree is not clean at the start of the workflow or before the next comment's fix (step 4a).
-- A requested action would require committing anything but a fixup, rebasing, signing, pushing, resolving threads, dismissing reviews, submitting a PR review, or posting replies the user has not approved.
