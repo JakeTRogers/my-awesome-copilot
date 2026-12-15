@@ -1,3 +1,15 @@
+## v3.0.0 (2026-12-15)
+
+### BREAKING CHANGE
+
+- raw mode is gone, and the skill commits instead of
+handing the change over. Global instructions that tell agents to leave
+committing to the maintainer still stop it, so change those first.
+
+### Feature
+
+- **skills**: shrink conventional-commit and have it commit
+
 ## v2.0.0 (2026-12-14)
 
 ### BREAKING CHANGE
