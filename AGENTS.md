@@ -19,7 +19,7 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
 - Markdown: follow `instructions/markdown.instructions.md` — blank lines around headings/lists/fences, language on every fence, no bare URLs.
 - Skills: frontmatter follows the agentskills.io spec, plus host-specific keys such as `disable-model-invocation` where a host needs them; the description states WHAT the skill does and WHEN to use it. An Adapted skill credits its upstream in its Adaptation record, the README's Credits and `NOTICE`, and nowhere in the skill itself, so installs carry no upstream metadata. A commit that changes an Adapted skill's Adaptations also updates the Adaptations list in its record.
 - Asking: a skill that asks the user says "through the question tool" and adds only what its own questions need. The "Asking" rules in the maintainer's Global instructions (dotfiles `agents/instructions.md`), which every host loads, cover how each question is shaped, so skills leave those rules to that file.
-- Commit policy: who stages and commits a change, in which checkout, whether the commit is signed, and what the maintainer runs afterwards live only in the Global instructions. A skill gives the commands for handing a change over and for committing it, and never says which applies. See `docs/adr/0002-commit-policy-lives-in-the-global-instructions.md`.
+- Commit policy: who stages and commits a change, in which checkout, whether the commit is signed, and what the maintainer runs afterwards live only in the Global instructions. A commit skill says how to commit and leaves the rest to them. See `docs/adr/0002-commit-policy-lives-in-the-global-instructions.md`.
 
 ## Gotchas
 

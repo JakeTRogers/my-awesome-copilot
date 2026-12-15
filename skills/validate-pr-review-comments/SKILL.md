@@ -220,7 +220,7 @@ If there is new work, call the `conventional-commit` skill for it. Then close wi
 
 ### New Work
 
-[The staging commands and message for each commit, or the commits made]
+[The commits made]
 
 ### Notes
 
