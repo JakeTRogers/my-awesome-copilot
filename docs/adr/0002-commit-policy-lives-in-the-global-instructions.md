@@ -1,6 +1,6 @@
 # Commit policy lives in the Global instructions, and skills assume them
 
-The skills here are written for the maintainer alone, so every session that loads one has also loaded the Global instructions. Commit policy lives only there: who stages and commits a change, in which checkout, whether the commit is signed, and what the maintainer runs afterwards to fold, sign and push. A commit skill holds the mechanics of both paths, handing commands over and committing, and takes the choice between them from the Global instructions. We chose this because an agent needs the policy before it knows which skill to load. The Global instructions must hold it, so a copy in a skill is always a second copy, and the copies in three skills drifted apart twice (#40, #46). The Asking rules already follow the same split.
+The skills here are written for the maintainer alone, so every session that loads one has also loaded the Global instructions. Commit policy lives only there: who stages and commits a change, in which checkout, whether the commit is signed, and what the maintainer runs afterwards to fold, sign and push. A commit skill says how to commit, and takes the rest from the Global instructions. We chose this because an agent needs the policy before it knows which skill to load. The Global instructions must hold it, so a copy in a skill is always a second copy, and the copies in three skills drifted apart twice (#40, #46). The Asking rules already follow the same split.
 
 ## Considered Options
 
@@ -10,6 +10,6 @@ The skills here are written for the maintainer alone, so every session that load
 
 ## Consequences
 
-A skill may name anything the Global instructions define, and does not repeat it. Read without them, a commit skill describes two paths and never chooses one. That is intended.
+A skill may name anything the Global instructions define, and does not repeat it. Read without them, a commit skill commits and never says whether the agent may. That is intended.
 
 A rule that today sits only in a skill moves to the Global instructions before the skill drops it. Those live in the dotfiles repo, so such a change lands there first and the skill follows.

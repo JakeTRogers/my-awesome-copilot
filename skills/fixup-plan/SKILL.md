@@ -59,7 +59,7 @@ When one file's hunks belong to different targets, or some are new work, stage o
 When the target's message does not describe the folded commit, commit an `amend!` instead of a `fixup!`; it replaces the message as it folds:
 
 1. Stage the group as above. A message-only correction stages nothing.
-2. Call the `conventional-commit` skill in raw mode for the target's complete new message. Give it the target's SHA and the staged paths that belong to the target (none for a message-only correction), so the message leaves out anything else that is staged.
+2. Write the target's complete new message by the rules of the `conventional-commit` skill, leaving out anything else that is staged.
 3. Write a message file: the line `amend! <target's subject>`, a blank line, then that message. The file carries the prefix because `git commit --fixup=amend:<sha>` refuses `-F` and `-m`.
 4. Commit with that file, naming the group's paths as above. For a message-only correction, replace `-- <paths>` with `--allow-empty --only`, which commits nothing from the index.
 
