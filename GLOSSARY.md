@@ -24,6 +24,10 @@ _Avoid_: User instructions, CLAUDE.md, copilot-instructions.md
 The maintainer's rules for who stages and commits a change, in which checkout, whether the commit is signed, and what is run afterwards to fold, sign and push. It belongs to the **Global instructions**, and a **Skill** never restates it.
 _Avoid_: Commit rules, commit workflow
 
+**Shared repo**:
+A repository where people besides the maintainer work without the **Global instructions**, public or not. Whatever a **Skill** leaves there, such as `GLOSSARY.md` or `AGENTS.md`, must make sense to them on its own.
+_Avoid_: Work repo, team repo
+
 **Question tool**:
 The host's tool for putting a decision to the user as a question with selectable options and a free-text answer.
 _Avoid_: Structured question tool, host's question tool, agent's question tool, ask tool
