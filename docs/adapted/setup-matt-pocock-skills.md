@@ -2,7 +2,7 @@
 upstream: https://github.com/mattpocock/skills
 path: skills/engineering/setup-matt-pocock-skills
 ref: main
-commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
+commit: 61703f8f71d668e40369940cc95e0d758d02e67b
 exclude:
   - 'agents/**'
 ---
