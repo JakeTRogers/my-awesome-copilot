@@ -1,3 +1,17 @@
+## v3.1.0 (2026-12-17)
+
+### Feature
+
+- **skills**: sync improve-codebase-architecture with upstream main
+- **skills**: sync setup-matt-pocock-skills with upstream main
+
+### Fix
+
+- **skills**: list closed tickets in the pr skill's Issues section
+- **skills**: drop Unblock from implement-spec
+- **skills**: close tracker tickets when their work is done
+- **skills**: cut the detours from the GitHub tracker template
+
 ## v3.0.0 (2026-12-15)
 
 ### BREAKING CHANGE
