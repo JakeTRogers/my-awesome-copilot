@@ -21,6 +21,7 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
 - Asking: a skill that asks the user says "through the question tool" and adds only what its own questions need. The "Asking" rules in the maintainer's Global instructions (dotfiles `agents/instructions.md`), which every host loads, cover how each question is shaped, so skills leave those rules to that file.
 - Commit policy: who stages and commits a change, in which checkout, whether the commit is signed, and what the maintainer runs afterwards live only in the Global instructions. A commit skill says how to commit and leaves the rest to them. See `docs/adr/0002-commit-policy-lives-in-the-global-instructions.md`.
 - Shared repos: what a skill leaves in a Shared repo, such as `GLOSSARY.md`, `AGENTS.md` or `docs/agents/`, stands on its own for people without the Global instructions or the maintainer's tools.
+- Dependencies: a commit that makes a skill call another skill or need its output, or stop doing so, also updates the README's Dependencies list.
 
 ## Gotchas
 
