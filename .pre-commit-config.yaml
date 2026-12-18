@@ -33,6 +33,15 @@ repos:
         language: system
         files: ^scripts/
         pass_filenames: false
+      - id: justfile-format
+        # pre-commit installs its own just, so the check runs where none is on PATH. Move the pin by
+        # hand: pre-commit autoupdate leaves additional_dependencies alone.
+        name: justfile is formatted
+        entry: just --fmt --check
+        language: python
+        additional_dependencies: [ rust-just==1.59.0 ]
+        files: ^justfile$
+        pass_filenames: false
       - id: skill-question-tool
         # Rule: "Asking" in AGENTS.md Conventions; a skill says "through the question tool" instead.
         name: skills name no host's question tool

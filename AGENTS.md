@@ -12,6 +12,7 @@ Personal collection of GitHub Copilot / Claude Code instructions and skills — 
 - `skills/<name>/SKILL.md` — the maintainer's Agent Skills, which work in both Copilot and Claude Code and rely on the Global instructions being loaded with them. The maintainer installs them one at a time with `gh skill install`, so each skill links only to files in its own folder.
 - `instructions/` — `applyTo` convention files for other repos to install. No host loads them in this repo.
 - `docs/adapted/<name>.md` — the Adaptation record of each Adapted skill. `scripts/sync_upstream.py` and the `/sync-upstream` skill in `.claude/skills/` keep Adapted skills in step with upstream. Both are repo maintenance and never published.
+- `justfile` — the maintainer's menu: `lint`, `test`, and one `sync-*` recipe per `scripts/sync_upstream.py` command, so a new command gets its recipe too. Agents run the commands themselves.
 
 ## Conventions
 
