@@ -12,6 +12,23 @@ If someone else finds it useful, great.
 
 ## Skills
 
+### Workflow
+
+The order I reach for them in. Skills marked `*` come from [Matt Pocock's skills](https://github.com/mattpocock/skills). [`docs/how-to.md`](docs/how-to.md) walks through each stage with an example.
+
+```text
+once per repo   setup-matt-pocock-skills
+think           grill-with-docs*     runs grilling and domain-modeling
+                not-so-fast          pressure-tests a decision; no code
+                promptly             a one-shot prompt instead of a spec
+plan            to-spec* → to-tickets*
+build           implement-spec       tdd* per ticket, then code-review*
+commit          conventional-commit  fixup-plan for corrections
+ship            pr
+review          validate-pr-review-comments
+improve         improve-codebase-architecture, then back to think
+```
+
 ### Standalone Skills
 
 These need nothing else:
@@ -65,6 +82,23 @@ Some skills call another skill or need what it produces. Each entry lists everyt
 [tdd]: https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md
 [to-spec]: https://github.com/mattpocock/skills/blob/main/skills/engineering/to-spec/SKILL.md
 [to-tickets]: https://github.com/mattpocock/skills/blob/main/skills/engineering/to-tickets/SKILL.md
+
+### Prerequisites
+
+- A host that runs Agent Skills, such as GitHub Copilot in VS Code, Copilot CLI or Claude Code.
+- A GitHub CLI with `gh skill`, a preview feature: `gh skill --help` shows whether yours has it. `pr`, `validate-pr-review-comments` and a GitHub issue tracker also need `gh auth login`.
+- For the plan and build stages, an issue tracker that `setup-matt-pocock-skills` can set up: GitHub Issues, GitLab Issues through `glab`, markdown files in the repo, or another tracker you describe to it.
+- For `implement-spec`, a host that can run subagents, since it builds each ticket in its own subagent and git worktree.
+
+### What lands in your repo
+
+Most skills leave only commits, issues and PR text. These write files your teammates will see:
+
+- `setup-matt-pocock-skills` writes `docs/agents/issue-tracker.md` and `docs/agents/domain.md`, plus `docs/agents/triage-labels.md` when Matt's `triage` is installed, and adds an `## Agent skills` section pointing to them in `AGENTS.md` or `CLAUDE.md`. It shows you a draft first.
+- `domain-modeling`, also run by `grill-with-docs` and `improve-codebase-architecture`, creates `GLOSSARY.md` and ADRs under `docs/adr/` once the first term or decision is settled.
+- With a markdown issue tracker, `to-spec` and `to-tickets` write the spec and tickets under `.scratch/<feature>/`.
+
+`improve-codebase-architecture` writes its HTML report to your temp directory, not the repo.
 
 ### Install
 
