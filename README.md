@@ -21,40 +21,43 @@ Selfishly opinionated GitHub Copilot and Claude Code instructions and skills.
 
 ### Workflow
 
-The order I reach for them in. Skills marked `*`, drawn with dashed borders, come from [Matt Pocock's skills](https://github.com/mattpocock/skills). The [how-to guide](docs/how-to.md) walks through each stage with an example.
+The stages I move through, and the skills I type at each one. Thick boxes and arrows are the path most builds take, and dashed boxes sit off it. Unmarked skills live here, ⓜ marks [Matt Pocock's skills](https://github.com/mattpocock/skills), and 🙋 marks [HumanLayer's](https://github.com/humanlayer/skills). The [how-to guide](docs/how-to.md) walks through each stage with an example.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-    setup["setup-matt-pocock-skills<br/>once per repo"]
+    setup["<b>Once per repo</b><br/>setup-matt-pocock-skills"]:::side
+    upkeep["<b>Maintenance</b><br/>improve-codebase-architecture"]:::side
+    think["<b>Think</b><br/>grill-with-docs ⓜ · wayfinder ⓜ<br/>not-so-fast · promptly"]:::spine
+    plan["<b>Plan</b><small> (if needed)</small><br/>research ⓜ · prototype ⓜ · to-questionnaire ⓜ"]:::spine
+    issue["<b>GitHub Issues</b><br/>ask for an issue, or to-spec ⓜ → to-tickets ⓜ"]:::spine
+    incoming["<b>Incoming</b><br/>triage ⓜ · diagnosing-bugs ⓜ"]:::side
+    build["<b>Build</b><br/>implement ⓜ · implement-spec"]:::spine
+    ship["<b>Ship</b><br/>conventional-commit · fixup-plan · pr"]:::spine
+    optimize["<b>Optimize</b><br/>retro ⓜ"]:::side
+    respond["<b>Respond</b><br/>validate-pr-review-comments"]:::side
 
-    subgraph think["Think"]
-        direction LR
-        grill["grill-with-docs*<br/>runs grilling and domain-modeling"]:::matt
-        nsf["not-so-fast<br/>pressure-tests a decision"]
-        prompt["promptly<br/>a one-shot prompt instead of a spec"]
-    end
+    setup -.-> think
+    upkeep -.->|suggestions| think
+    think ==> plan
+    %% GitHub lays edges out in the order they are written: keep small, medium, large in that order.
+    plan -->|small: implement| build
+    plan ==> issue
+    issue ==>|medium: implement #n| build
+    issue -->|large: implement-spec #n| build
+    incoming -.-> build
+    build ==> ship
+    ship -.-> optimize
+    ship -.->|reviewers comment| respond
 
-    subgraph plan["Plan"]
-        direction LR
-        spec["to-spec*"]:::matt --> tickets["to-tickets*"]:::matt
-    end
-
-    subgraph build["Build"]
-        impl["implement-spec<br/>tdd* per ticket, then code-review*"]
-    end
-
-    subgraph ship["Commit, ship and review"]
-        direction LR
-        cc["conventional-commit<br/>fixup-plan for corrections"] --> prbody["pr"] --> answer["validate-pr-review-comments"]
-    end
-
-    improve["improve-codebase-architecture"]
-
-    setup --> think --> plan --> build --> ship
-    improve --> think
-
-    classDef matt stroke-dasharray: 5 5
+    classDef spine stroke-width:3px
+    classDef side stroke-width:1px,stroke-dasharray:5 5
 ```
+
+**Not drawn.** The agent runs these on its own: `grilling` and `domain-modeling` inside `grill-with-docs`, `tdd` ⓜ and `code-review` ⓜ inside every build, plus `codebase-design` ⓜ and `wizard` ⓜ when a task calls for them. Use `show-me` 🙋, `wait-what` ⓜ and `handoff` ⓜ at any stage.
+
+> [!TIP]
+> The map leaves out how Matt routes between his skills: when to clear or compact context, the prototype detour, and which branch fits your situation. His [`ask-matt`](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md) skill covers that; run `/ask-matt` if you have it installed.
 
 ### Standalone Skills
 
@@ -111,6 +114,9 @@ Most skills leave only commits, issues and PR text. These write files your teamm
 | `setup-matt-pocock-skills` | `docs/agents/issue-tracker.md` and `docs/agents/domain.md`, plus `docs/agents/triage-labels.md` when Matt's `triage` is installed, and an `## Agent skills` section pointing to them in `AGENTS.md` or `CLAUDE.md` | After you approve its draft |
 | `domain-modeling`, also run by `grill-with-docs` and `improve-codebase-architecture` | `GLOSSARY.md` and ADRs under `docs/adr/` | Once the first term or decision is settled |
 | `to-spec` and `to-tickets` | The spec and tickets under `.scratch/<feature>/` | Only with a markdown issue tracker |
+| `research` | A Markdown file of its findings, where the repo keeps such notes | Each run |
+| `to-questionnaire` | `to-questionnaire-<slug>.md` in the current directory | Each run |
+| `prototype` | Throwaway code next to what it prototypes, then committed to a branch off main | When it answers its question |
 
 `improve-codebase-architecture` writes its HTML report to your temp directory, not the repo.
 
