@@ -29,7 +29,7 @@ python3 scripts/sync_upstream.py diff setup-matt-pocock-skills --ref main
 | `import <owner/repo> <path>` | Copies an upstream skill verbatim and records its Base | Yes |
 | `adopt <name> <owner/repo> <path> --ref <ref>` | Records the Base of a skill already adapted here | Yes |
 
-Each command lists its flags with `--help`.
+Each command lists its flags with `--help`. Run `just` anywhere in the repo to list a `sync-*` recipe for each command.
 
 ### Which upstream version
 
