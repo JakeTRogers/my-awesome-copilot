@@ -117,7 +117,7 @@ A ticket closes as soon as its work is on your branch, without waiting for the P
 /implement-spec #123
 ```
 
-Your branch becomes the integration branch. For every ticket that nothing blocks, a subagent builds it test-first with `tdd` in its own git worktree, and lands it on your branch. More tickets start as their blockers land. When all have landed, it runs `code-review` over the whole branch and fixes what the review raises as fixup commits.
+Your branch becomes the integration branch. For every ticket that nothing blocks, a subagent builds it test-first with `tdd` in its own git worktree, and lands it on your branch. More tickets start as their blockers land. When all have landed, it runs `code-review` over the whole branch and fixes what the review raises: a fixup for each commit it corrects, and a commit of its own for new work.
 
 ```mermaid
 flowchart LR
@@ -125,7 +125,7 @@ flowchart LR
     sub --> land["Lands on your branch"]
     land -->|unblocks more| ready
     land -->|all landed| check["code-review<br/>over the whole branch"]
-    check --> fixups["Fixup commits"]
+    check --> fixes["Fixups and<br/>new commits"]
 ```
 
 **You get**, from `implement-spec`, the branch, each landed ticket closed, and a report: the commits, which tickets they implement, the review's findings, and any ticket that didn't land, left open, with the branch that holds its work.

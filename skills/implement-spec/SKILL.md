@@ -28,15 +28,18 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
-   - rebases its branch onto the integration branch tip with `git rebase --autosquash`, folding the fixups of its own commits, before reporting done, and reports its branch name and anything unresolved.
+   - calls the Skill tool with `tdd` to build the ticket, testing at the seams the spec's Testing Decisions already agreed with the user;
+   - takes the sensible choice wherever the ticket leaves one open, and names it in its report;
+   - commits its work, runs the repo's checks, and reports its branch name, its worktree path and anything unresolved.
 
-5. Once an **implementer subagent** completes, fast-forward the integration branch to its branch. If the integration branch moved in the meantime, send the same implementer back to rebase and report again.
+5. Once an **implementer subagent** completes, land its worktree on the integration branch by fast-forward, leaving no worktree behind. Landing handles an integration branch that moved since the worktree started. If landing stops on the worktree's work, such as on a conflict or on a fold that would change files, send the same implementer back to resolve it and report again.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch, from the run's starting point. Fix all issues raised by the code review in a single fresh **implementer subagent**, as a fixup commit per issue, landed as in step 5.
+7. After the last ticket lands, run the repo's checks once on the integration branch. Give a failure to a fresh **implementer subagent**, and land its fix as in step 5.
 
-8. Resolve each landed ticket the way the issue tracker closes work, and report the integration branch: the commits landed since the starting point, the tickets they implement, the code review's reports, and any ticket that never landed, with the worktree and branch that hold its work.
+8. Call the Skill tool with `code-review` on the integration branch, from the run's starting point. Fix all issues raised by the code review in a single fresh **implementer subagent**, committing each fix as a correction to a commit on the branch or as new work, landed as in step 5.
 
-9. Clean up the **implementer subagent** worktrees of landed tickets. Leave an unlanded ticket's worktree and branch in place, since they hold the only copy of its work.
+9. Resolve each landed ticket the way the issue tracker closes work, and report the integration branch: the commits landed since the starting point, the tickets they implement, the code review's reports, and any ticket that never landed, with the worktree and branch that hold its work.
+
+10. Leave an unlanded ticket's worktree and branch in place, since they hold the only copy of its work.
