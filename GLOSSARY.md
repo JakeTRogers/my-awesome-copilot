@@ -21,8 +21,12 @@ The maintainer's always-on instructions, loaded into every agent session in ever
 _Avoid_: User instructions, CLAUDE.md, copilot-instructions.md
 
 **Commit policy**:
-The maintainer's rules for who stages and commits a change, in which checkout, whether the commit is signed, and what is run afterwards to fold, sign and push. It belongs to the **Global instructions**, and a **Skill** never restates it.
+The maintainer's rules for who stages and commits a change, in which checkout, whether the commit is signed, and what is run afterwards to fold, sign and push. It belongs to the **Global instructions**, and a **Skill** never restates it beyond one clause, kept only when the Skill must **Land** other agents' work.
 _Avoid_: Commit rules, commit workflow
+
+**Land**:
+To put a worktree's work on the branch the worktree started from, the way the **Commit policy** says, leaving no worktree behind. Work that has landed is on that branch, not yet on the default branch.
+_Avoid_: Merge, fast-forward, integrate (as names for landing)
 
 **Shared repo**:
 A repository where people besides the maintainer work without the **Global instructions**, public or not. Whatever a **Skill** leaves there, such as `GLOSSARY.md` or `AGENTS.md`, must make sense to them on its own.

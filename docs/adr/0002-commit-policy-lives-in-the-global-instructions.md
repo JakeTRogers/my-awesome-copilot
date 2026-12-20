@@ -12,4 +12,6 @@ The skills here are written for the maintainer alone, so every session that load
 
 A skill may name anything the Global instructions define, and does not repeat it. Read without them, a commit skill commits and never says whether the agent may. That is intended.
 
+One exception: a skill that lands other agents' work may keep one outcome clause that restates the policy, such as implement-spec's "land its worktree on the integration branch by fast-forward, leaving no worktree behind" (#66). Without it, someone who installs the skill without the Global instructions has no step that puts that work on their branch. The clause names neither the Global instructions nor the maintainer's tools, and the skill says no more of the policy than that.
+
 A rule that today sits only in a skill moves to the Global instructions before the skill drops it. Those live in the dotfiles repo, so such a change lands there first and the skill follows.

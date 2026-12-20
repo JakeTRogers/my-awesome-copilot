@@ -1,3 +1,9 @@
+## v3.2.0 (2026-12-20)
+
+### Feature
+
+- **skills**: land implement-spec tickets without extra round trips
+
 ## v3.1.0 (2026-12-17)
 
 ### Feature
