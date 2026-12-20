@@ -21,7 +21,7 @@ The maintainer's always-on instructions, loaded into every agent session in ever
 _Avoid_: User instructions, CLAUDE.md, copilot-instructions.md
 
 **Commit policy**:
-The maintainer's rules for who stages and commits a change, in which checkout, whether the commit is signed, and what is run afterwards to fold, sign and push. It belongs to the **Global instructions**, and a **Skill** never restates it.
+The maintainer's rules for who stages and commits a change, in which checkout, whether the commit is signed, and what is run afterwards to fold, sign and push. It belongs to the **Global instructions**, and a **Skill** never restates it beyond one clause, kept only when the Skill must **Land** other agents' work.
 _Avoid_: Commit rules, commit workflow
 
 **Land**:
