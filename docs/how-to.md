@@ -54,7 +54,15 @@ Other skills fit this stage:
 | --- | --- | --- |
 | `/wayfinder` ⓜ | The effort is too big or too foggy for one session | A map of decision tickets on your tracker, resolved one at a time; when it clears, carry on at [`/to-spec`](#-github-issues-write-down-the-work) |
 | `/not-so-fast` | The question is whether to do it at all | You pick the modes (pre-mortem, red team, compare options and more); after an interview, a verdict (Stop, Rethink, Test first, Proceed with changes, or Proceed) with findings rated Fatal, Serious or Minor, and a decision record when you close |
-| `/promptly` | The work is a one-shot task to hand an agent, not a feature to plan | A self-contained prompt under `# PROMPT` |
+| `/grilling` | You want the interview without the glossary and ADRs, such as for a decision outside a repo or a one-off task to hand to another agent | A shared understanding, then whatever you asked for at the end |
+
+To get a prompt for another agent out of `/grilling`, say so at the start, so that its questions cover what that agent needs to know:
+
+```text
+/grilling I want a prompt for a fresh agent that finds out why the monthly report loads slowly. When we're done, write the prompt in a code block and don't do the task. The agent won't see this conversation.
+```
+
+Paste the prompt into a new session. If you only think of it mid-interview, ask for the prompt at the end instead.
 
 ## 📋 Plan: fill the gaps, if needed
 

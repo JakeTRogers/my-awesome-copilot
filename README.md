@@ -28,7 +28,7 @@ The stages I move through, and the skills I type at each one. Thick boxes and ar
 flowchart TD
     setup["<b>Once per repo</b><br/>setup-matt-pocock-skills"]:::side
     upkeep["<b>Maintenance</b><br/>improve-codebase-architecture"]:::side
-    think["<b>Think</b><br/>grill-with-docs ⓜ · wayfinder ⓜ<br/>not-so-fast · promptly"]:::spine
+    think["<b>Think</b><br/>grill-with-docs ⓜ · wayfinder ⓜ<br/>not-so-fast"]:::spine
     plan["<b>Plan</b><small> (if needed)</small><br/>research ⓜ · prototype ⓜ · to-questionnaire ⓜ"]:::spine
     issue["<b>GitHub Issues</b><br/>ask for an issue, or to-spec ⓜ → to-tickets ⓜ"]:::spine
     incoming["<b>Incoming</b><br/>triage ⓜ · diagnosing-bugs ⓜ"]:::side
@@ -70,7 +70,6 @@ These need nothing else:
 | [`grilling`][grilling] | Interviews you about a plan until you both understand it the same way |
 | [`not-so-fast`][not-so-fast] | Plays devil's advocate against a plan or decision and rates what it finds |
 | [`pr`][pr] | Writes a PR body: summary, evidence, risks, and the issues it closes |
-| [`promptly`][promptly] | Turns a rough idea into a reusable, self-contained prompt |
 | [`setup-matt-pocock-skills`][setup-matt-pocock-skills] | Sets up a repo's issue tracker, triage labels and domain docs for the engineering skills |
 
 ### Dependencies
@@ -137,7 +136,7 @@ In claude.ai, Claude desktop and Claude Code, every skill here installs at once 
 
 Skills appear as `/jtr:<skill>`, such as `/jtr:grilling`. A bare `/<skill>` works too, as long as no other skill you have installed has that name.
 
-In a claude.ai or Claude desktop chat, use the skills that need no repo or shell: `grilling`, `not-so-fast` and `promptly`. The others run `git` or `gh`, or read and write a repo's files, so they have nothing to act on there. Use them in Claude Code.
+In a claude.ai or Claude desktop chat, use the skills that need no repo or shell: `grilling` and `not-so-fast`. The others run `git` or `gh`, or read and write a repo's files, so they have nothing to act on there. Use them in Claude Code.
 
 The plugin holds only this repo's skills. Matt Pocock's, listed under [Dependencies](#dependencies), and HumanLayer's still install with `gh skill`, as below.
 
@@ -196,7 +195,6 @@ The issue tracker, triage label, and domain docs under `docs/agents/` follow the
 [improve-codebase-architecture]: skills/improve-codebase-architecture/SKILL.md
 [not-so-fast]: skills/not-so-fast/SKILL.md
 [pr]: skills/pr/SKILL.md
-[promptly]: skills/promptly/SKILL.md
 [setup-matt-pocock-skills]: skills/setup-matt-pocock-skills/SKILL.md
 [validate-pr-review-comments]: skills/validate-pr-review-comments/SKILL.md
 [code-review]: https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md

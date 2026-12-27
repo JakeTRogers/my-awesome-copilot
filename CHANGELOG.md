@@ -1,3 +1,14 @@
+## v4.0.0 (2026-12-27)
+
+### BREAKING CHANGE
+
+- the promptly skill is gone. Use grilling and ask for a
+prompt at the end, as docs/how-to.md shows.
+
+### Feature
+
+- **skills**: remove promptly skill
+
 ## v3.3.0 (2026-12-27)
 
 ### Feature
