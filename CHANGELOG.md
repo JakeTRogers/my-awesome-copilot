@@ -1,3 +1,9 @@
+## v3.3.0 (2026-12-27)
+
+### Feature
+
+- **skills**: publish the skills as the jtr Claude plugin
+
 ## v3.2.0 (2026-12-20)
 
 ### Feature
