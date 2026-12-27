@@ -8,6 +8,10 @@ A personal, public notebook of the files that shape how AI coding assistants beh
 A reusable playbook for one kind of task, packaged as a folder with a `SKILL.md`, that an assistant loads on demand or the maintainer invokes by name. It works in each of the maintainer's hosts, and relies on the **Global instructions** being loaded with it.
 _Avoid_: Prompt, prompt file, command, portable skill
 
+**Plugin**:
+The single install that brings every **Skill** in this repo to Claude's apps (claude.ai, Claude desktop and Claude Code), and keeps them current at each release. Copilot doesn't use it, and installs Skills one at a time.
+_Avoid_: Bundle, package, extension
+
 **Prompt**:
 Text handed to a model as input, such as a user's request or what the promptly skill produces. Never a kind of file kept in this repo.
 _Avoid_: Prompt file (as a repo artifact; superseded by Skill)

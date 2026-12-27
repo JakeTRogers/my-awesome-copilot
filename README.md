@@ -100,8 +100,9 @@ Some skills call another skill or need what it produces. Each entry lists everyt
 
 ### Prerequisites
 
-- [ ] A host that runs Agent Skills, such as GitHub Copilot in VS Code, Copilot CLI or Claude Code.
-- [ ] A GitHub CLI with `gh skill`, a preview feature: `gh skill --help` shows whether yours has it. `pr`, `validate-pr-review-comments` and a GitHub issue tracker also need `gh auth login`.
+- [ ] A host that runs Agent Skills, such as GitHub Copilot in VS Code, Copilot CLI, claude.ai, Claude desktop or Claude Code.
+- [ ] For Copilot, and for skills from other repos, a GitHub CLI with `gh skill`, a preview feature: `gh skill --help` shows whether yours has it.
+- [ ] For `pr`, `validate-pr-review-comments` and a GitHub issue tracker, a GitHub CLI signed in with `gh auth login`.
 - [ ] For the plan and build stages, an issue tracker that `setup-matt-pocock-skills` can set up: GitHub Issues, GitLab Issues through `glab`, markdown files in the repo, or another tracker you describe to it.
 - [ ] For `implement-spec`, a host that can run subagents, since it builds each ticket in its own subagent and git worktree.
 
@@ -122,6 +123,26 @@ Most skills leave only commits, issues and PR text. These write files your teamm
 
 ### Install
 
+#### Claude: the `jtr` plugin
+
+In claude.ai, Claude desktop and Claude Code, every skill here installs at once as the `jtr` plugin, which updates at each release. Install it one way, not both, or you get a second copy:
+
+**With claude.ai**, which brings it to Claude desktop and Claude Code too: open Plugins > Add > Add marketplace, enter `JakeTRogers/my-awesome-copilot`, add `jtr`, and turn on "Sync automatically".
+
+**With Claude Code alone**, when you don't use claude.ai:
+
+```text
+/plugin install jtr --marketplace JakeTRogers/my-awesome-copilot
+```
+
+Skills appear as `/jtr:<skill>`, such as `/jtr:grilling`. A bare `/<skill>` works too, as long as no other skill you have installed has that name.
+
+In a claude.ai or Claude desktop chat, use the skills that need no repo or shell: `grilling`, `not-so-fast` and `promptly`. The others run `git` or `gh`, or read and write a repo's files, so they have nothing to act on there. Use them in Claude Code.
+
+The plugin holds only this repo's skills. Matt Pocock's, listed under [Dependencies](#dependencies), and HumanLayer's still install with `gh skill`, as below.
+
+#### Copilot, and skills from other repos: `gh skill`
+
 Install one skill at a time with the GitHub CLI:
 
 ```bash
@@ -138,10 +159,13 @@ gh skill install --scope user --agent github-copilot JakeTRogers/my-awesome-copi
 gh skill install --scope user --agent claude-code JakeTRogers/my-awesome-copilot <skill>
 ```
 
-Install a skill's [dependencies](#dependencies) the same way, with `mattpocock/skills` as the repository for his:
+If you have the plugin, install this repo's skills for Copilot only: a second copy in Claude Code makes a bare `/<skill>` ambiguous.
+
+Install a skill's [dependencies](#dependencies) the same way, with `mattpocock/skills` as the repository for his, and HumanLayer's skills with `humanlayer/skills`:
 
 ```bash
 gh skill install --scope user mattpocock/skills <skill>
+gh skill install --scope user humanlayer/skills <skill>
 ```
 
 > [!NOTE]

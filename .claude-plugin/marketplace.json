@@ -1,0 +1,12 @@
+{
+    "name": "my-awesome-copilot",
+    "description": "Jake's personal skills",
+    "owner": { "name": "Jake Rogers" },
+    "plugins": [
+        {
+            "name": "jtr",
+            "source": "./",
+            "description": "Jake's personal skill collection"
+        }
+    ]
+}
