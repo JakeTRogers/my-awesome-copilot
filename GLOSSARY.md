@@ -13,7 +13,7 @@ The single install that brings every **Skill** in this repo to Claude's apps (cl
 _Avoid_: Bundle, package, extension
 
 **Prompt**:
-Text handed to a model as input, such as a user's request or what the promptly skill produces. Never a kind of file kept in this repo.
+Text handed to a model as input, such as a user's request or what one agent writes for another to start from. Never a kind of file kept in this repo.
 _Avoid_: Prompt file (as a repo artifact; superseded by Skill)
 
 **Instruction**:
