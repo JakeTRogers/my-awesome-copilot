@@ -134,7 +134,7 @@ In claude.ai, Claude desktop and Claude Code, every skill here installs at once 
 /plugin install jtr --marketplace JakeTRogers/my-awesome-copilot
 ```
 
-Skills appear as `/jtr:<skill>`, such as `/jtr:grilling`. A bare `/<skill>` works too, as long as no other skill you have installed has that name.
+Skills appear as `/jtr:<skill>`, such as `/jtr:grilling`. A bare `/<skill>` works too, as long as no other skill you have installed has that name. The exception is `pr`, which Claude Code runs only as `/jtr:pr`.
 
 In a claude.ai or Claude desktop chat, use the skills that need no repo or shell: `grilling` and `not-so-fast`. The others run `git` or `gh`, or read and write a repo's files, so they have nothing to act on there. Use them in Claude Code.
 
